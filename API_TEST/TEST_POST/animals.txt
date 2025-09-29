@@ -1,0 +1,15 @@
+URL: http://localhost:3000/animals?role=Manager
+
+
+{
+  "id": "A0104",
+  "name": "Tiger",
+  "age": 5,
+  "species": "Panthera leo",
+  "gender": "Male",
+  "weight": 190,
+  "healthStatus": "Healthy",
+  "enclosureId": "ENC0101",
+  "createAt": "2023-09-08",
+  "updateAt": "2023-09-05"
+}

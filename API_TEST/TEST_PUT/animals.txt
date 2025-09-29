@@ -1,0 +1,14 @@
+url: http://localhost:3000/animals/A010423?role=Manager
+
+{
+  "id": "A010423",
+  "name": "Dog",
+  "age": 5,
+  "species": "Bigpull",
+  "gender": "Female",
+  "weight": 190,
+  "healthStatus": "Sick",
+  "enclosureId": "ENC01011",
+  "createAt": "2023-09-29",
+  "updateAt": "2023-08-26"
+}

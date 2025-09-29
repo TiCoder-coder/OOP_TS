@@ -1,0 +1,6 @@
+URL: http://localhost:3000/staffs/S01011?role=Manager
+
+{
+  "id": "S0101112",
+  "name": "John Boe"
+}

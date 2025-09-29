@@ -1,0 +1,9 @@
+URL: http://localhost:3000/enclosures?role=Manager
+
+{
+    "idEnclosure": "ENC0101",
+    "nameEnclosure": "Lion Cage",
+    "areaSize": "100m^2",
+    "climate": "Tropical",
+    "capacity": 10
+}

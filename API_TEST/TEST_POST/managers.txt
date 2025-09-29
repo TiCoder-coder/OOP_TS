@@ -1,0 +1,7 @@
+URL: http://localhost:3000/managers?role=Manager
+
+{
+  "id": "M0101",
+  "name": "Donal Trump",
+  "role": "Manager"
+}

@@ -1,0 +1,10 @@
+URL: http://localhost:3000/feed_records?role = Manager
+
+
+{
+    "idFeedRecord": "FR0101",
+    "animalIdFeedRecord": "A0101",
+    "foodId": "FD0101",
+    "quantity": 100,
+    "feedAt": "2023-09-02"
+}

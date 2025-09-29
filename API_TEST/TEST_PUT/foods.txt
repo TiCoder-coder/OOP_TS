@@ -1,0 +1,8 @@
+URL: http://localhost:3000/foods/FD010111?role=Manager
+
+{
+    "idFood": "FD010113",
+    "nameFood": "Buffet",
+    "typeFood": "Fish",
+    "caloriesPerUnit": 200
+}
