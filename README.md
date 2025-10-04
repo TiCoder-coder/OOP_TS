@@ -26,8 +26,6 @@ MySQL, và em viết API với test dữ liệu bằng Postman. Mini-project nà
 	    Ngoài ra index.ts còn chứa hàm dùng để login (đăng nhập tài khoản manager và staff để lấy 	token tạo ra các lớp như enclosures, animals, ...).
     
     . File .env em chứa một SECRET_KEY đã mã hoá, và chưá các tài khoản mặc định cho manager 	và staff.
-    
-    . Ngoài ra em còn có một file là .gitignore dùng để loại bỏ ra một số file không đưa lên git cho đỡ nặng (mặc dù file .env là một file bảo mật đáng lẽ ra không đưa lên, nhưng em đưa lên để anh chị dễ kiểm tra ạ).
 
 - Và em cũng có viết một tập dữ liệu dạng JSON và các URL dùng để test trên postman.
 
