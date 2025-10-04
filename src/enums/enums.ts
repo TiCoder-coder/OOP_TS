@@ -11,3 +11,6 @@ export enum TypeFood{Meat  = 'Meat', Plant = 'Plant', Fish = 'Fish', Insect = 'I
 
 // Set value for Climate --- use in class Enclosure
 export enum Climate{Tropical = 'Tropical', Desert = 'Desert', Aquatic = 'Aquatic', Temperate = 'Temperate'};
+
+// Set value or Role --- use in check role
+export enum Role{Staff = 'Staff', Manager = 'Manager'};

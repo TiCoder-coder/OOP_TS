@@ -1,1 +1,1 @@
-URL: http://localhost:3000/enclosures/ENC0010?role=Manager
+URL: http://localhost:3000/enclosures/ENC01010

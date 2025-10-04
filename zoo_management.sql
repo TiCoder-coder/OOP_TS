@@ -2,20 +2,6 @@
 CREATE DATABASE IF NOT EXISTS zoo_management;
 USE zoo_management;
 
--- Tắt kiểm tra foreign key để drop dễ dàng
-SET FOREIGN_KEY_CHECKS = 0;
-
--- Drop tables
-DROP TABLE IF EXISTS feed_records;
-DROP TABLE IF EXISTS animals;
-DROP TABLE IF EXISTS foods;
-DROP TABLE IF EXISTS enclosures;
-DROP TABLE IF EXISTS staffs;
-DROP TABLE IF EXISTS managers;
-
--- Bật lại kiểm tra foreign key
-SET FOREIGN_KEY_CHECKS = 1;
-
 -- Bảng chuồng (enclosures)
 CREATE TABLE enclosures (
     idEnclosure VARCHAR(100) PRIMARY KEY,
@@ -59,15 +45,13 @@ CREATE TABLE feed_records (
     FOREIGN KEY (foodId) REFERENCES foods(idFood) ON DELETE CASCADE
 );
 
--- Bảng nhân viên (staffs)
-CREATE TABLE staffs (
-    id VARCHAR(100) PRIMARY KEY,
-    name VARCHAR(100) NOT NULL
-);
 
 -- Bảng quản lý (managers)
 CREATE TABLE managers (
     id VARCHAR(100) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    role ENUM('Manager') NOT NULL
+    userName VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(100) NOT NULL,
+    role ENUM('Staff', 'Manager') NOT NULL
 );
+

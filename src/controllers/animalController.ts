@@ -4,14 +4,20 @@ import {validate} from "class-validator"
 import { CreateAnimalDto } from "../dtos/animal/createAnimalDto"
 import { UpdateAnimalDto } from "../dtos/animal/updateAnimalDto"
 import { animalService } from "../services/animalService"
+import { authMiddleware } from "../middleware/auth"
+import { Role } from "../enums/enums"
 
 const router = Router();                                                                            // Dung de su dung GET, POST, ... de call API
 const service = new animalService()                                                                 // Dung de su dung INSERT, SELECT, ... de call SQL
 
+
+// ---------------------------------------- CAC CRUD SE KET HOP VOI authMiddleware DE KIEM TRA TOKEN VA TOLE CO DUNG KHONG  ----------------------------------------
+
+
 // CREATE ANIMAL: DUNG DE GOI PHUONG THUC POST -> TAO RA MOT ANIMAL (CHI CO MANAGER MOI DUOC TAO) ======================================================================================================================================================
 
 // Dinh nghia post tai duong dan goc("/")
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
     
     // Kiem tra req co rong va ton tai khong
     if (!req.body || Object.keys(req.body).length === 0) {
@@ -28,18 +34,13 @@ router.post("/", async (req: Request, res: Response) => {
     }
     try {
 
-        // Chi co manager moi duoc them animal vao so thu 
-        const role = req.query.role as string;
 
-        if (role != "Manager"){
-            return res.status(403).json({error: `Only manager can create animal!`});
-        }
-
-        const animal = service.create(dto, role);
+        const animal = await service.create(dto);
         res.status(201).json(animal);                                                               // gui trang thai 201 (Created) va du lieu json
     } catch (error: any){
-        console.log("Ereor creating animal: ", error.message);
+        console.log("Error creating animal: ", error.message);
         res.status(500).json({errors: error.message});                                              // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
+        return;
     }
 });
 
@@ -49,19 +50,20 @@ router.get("/", async(req: Request, res: Response) => {
     try {
 
         // Lay thong tin animal
-        const animal = service.review();
+        const animal = await service.review();
         res.status(200).json(animal);
 
     } catch (error: any){
 
         console.log("Error getting animal: ", error.message);
         res.status(500).json({errors: error.message});
+        return;
     }
 })
 
 // UPDATE ANIMAL: DUNG DE GOI PHUONG THUC UPDATE -> UPDATE THONG TIN CUA ANIMAL (CHI CO MANAGER MOI CO THE UPDATE) ======================================================================================================================================================
 
-router.put("/:id", async (req: Request, res: Response) => {
+router.put("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
 
     const dto = plainToInstance(UpdateAnimalDto, req.body);
     const errors = await validate(dto);
@@ -71,14 +73,8 @@ router.put("/:id", async (req: Request, res: Response) => {
     }
     try {
 
-        // Kiem tra role co phai la manager khong
-        const role = req.query.role as string;
-        if (role != "Manager"){
-            return res.status(403).json({error: `Only manager can update animal!`});
-        }
-
         // Kiem tra update
-        const updateAnimal = service.update(req.params.id, dto, role);
+        const updateAnimal = await service.update(req.params.id, dto);
 
         // Neu update khong thanh cong thi bao loi
         if (!updateAnimal){
@@ -90,24 +86,18 @@ router.put("/:id", async (req: Request, res: Response) => {
 
         console.log("Error updating animals: ", error.message);
         res.status(500).json({errors: error.message});
+        return;
     }
 })
 
 // DELETE ANIMAL: DUNG DE GOI PHUONG THUC DELETE -> XOA MOT ANIMAL (CHI CO MANAGER MOI DUOC XOA)======================================================================================================================================================
 
-router.delete("/:id", async (req: Request, res: Response) => {
+router.delete("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
 
     try{
 
-        // Chi co manager moi duoc xoa animal khoiso thu 
-        const role = req.query.role as string;
-
-        if (role != "Manager"){
-            return res.status(403).json({error: `Only manager can delete animal!`});
-        }
-
         // Xoa animal
-        const deleteAnimal = service.delete(req.params.id, role);
+        const deleteAnimal = await service.delete(req.params.id);
 
         // Neu xoa khong thanh cong thi thong bao loi
         if (!deleteAnimal){
@@ -119,6 +109,7 @@ router.delete("/:id", async (req: Request, res: Response) => {
 
         console.log("Error deteting animal: ", error.message);
         res.status(500).json({errors: error.message});
+        return;
     }
 })
 

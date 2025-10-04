@@ -1,9 +1,10 @@
-URL: http://localhost:3000/enclosures/ENC0101?role=Manager
+URL: http://localhost:3000/enclosures/ENC01019
+
 
 {
-    "idEnclosure": "ENC0101",
-    "nameEnclosure": "Cat Cage",
-    "areaSize": "100m^3",
+    "idEnclosure": "ENC01019",
+    "nameEnclosure": "Tiger",
+    "areaSize": "200m^3",
     "climate": "Tropical",
-    "capacity": 11
+    "capacity": 13
 }

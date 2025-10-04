@@ -11,18 +11,37 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateManagerDto = void 0;
-const createStaffDto_1 = require("../staff/createStaffDto");
 const class_validator_1 = require("class-validator");
-class CreateManagerDto extends createStaffDto_1.CreateStaffDto {
-    constructor(data) {
-        super(data);
-        data = data || {};
-        this.role = data.role || "Manager";
-    }
+const enums_1 = require("../../enums/enums");
+class CreateManagerDto {
 }
 exports.CreateManagerDto = CreateManagerDto;
 __decorate([
-    (0, class_validator_1.Equals)("Manager"),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(3, 100),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateManagerDto.prototype, "id", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(3, 100),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateManagerDto.prototype, "name", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(3, 100),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateManagerDto.prototype, "userName", void 0);
+__decorate([
+    (0, class_validator_1.IsEnum)(enums_1.Role),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateManagerDto.prototype, "role", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Length)(3, 255),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], CreateManagerDto.prototype, "password", void 0);

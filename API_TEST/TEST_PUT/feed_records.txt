@@ -1,9 +1,10 @@
-URL: http://localhost:3000/feed_records/FR01011?role=Manager
+URL: http://localhost:3000/feed_records/FD010114527
+
 
 {
-    "idFeedRecord": "FR01011345",
-    "animalIdFeedRecord": "A01042",
-    "foodId": "FD01011",
-    "quantity": 100,
-    "feedAt": "2023-09-02"
+    "idFeedRecord": "FD010114527",
+    "animalIdFeedRecord": "A010424",
+    "foodId": "FD010115",
+    "quantity": 101,
+    "feedAt": "2023-09-03"
 }

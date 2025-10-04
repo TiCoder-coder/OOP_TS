@@ -1,38 +1,29 @@
 // DINH NGHIA HAM DUNG DE TAO RA FEEDRECORD --- KIEM TRA THONG TIN NEU DUNG THI MOI TAO 
 
-import { IsString, MaxLength, IsNumber, Min, IsDate, IsNotEmpty } from "class-validator";
+import { IsString, IsNumber, Min, IsNotEmpty, Length } from "class-validator";
 
 export class CreateFeedRecordDto {
     @IsString()
-    @MaxLength(100)
+    @Length(3, 100)
     @IsNotEmpty()
-    idFeedRecord!: string;
+    idFeedRecord : string;
 
     @IsString()
-    @MaxLength(100)
+    @Length(3, 100)
     @IsNotEmpty()
-    animalIdFeedRecord!: string;
+    animalIdFeedRecord : string;
 
     @IsString()
-    @MaxLength(100)
+    @Length(3, 100)
     @IsNotEmpty()
-    foodId!: string;
+    foodId : string;
 
     @IsNumber()
     @Min(0)
     @IsNotEmpty()
-    quantity!: number;
+    quantity : number;
 
-    //@IsDate()
     @IsNotEmpty()
-    feedAt!: Date;
+    feedAt : Date;
 
-    constructor(data: any) {
-        data = data || {};
-        this.idFeedRecord = data.idFeedRecord;
-        this.animalIdFeedRecord = data.animalIdFeedRecord;
-        this.foodId = data.foodId;
-        this.quantity = data.quantity;
-        this.feedAt = data.feedAt;
-    }
 }

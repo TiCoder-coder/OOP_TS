@@ -8,10 +8,7 @@ export class EnclosureService {
 
     // HAM DUNG DE TAO RA MOT ENCLOSURE (CHI CO MANAGER MOI DUOC CREATE)
 
-    async create(dto: CreateEnclosureDto, role?: string) {
-        if (role !== "Manager") {
-            throw Error("Only manager can create enclosure!");
-        }
+    async create(dto: CreateEnclosureDto) {
 
         const connection = await pool.getConnection();
         try {
@@ -21,26 +18,6 @@ export class EnclosureService {
 
             if ((rows as any[]).length > 0){
                 throw Error(`Enclosure has id ${dto.idEnclosure} was exists!`);
-            }
-
-            // Kiem tra name
-            if (typeof dto.nameEnclosure !== "string" || dto.nameEnclosure.length > 100 || dto.nameEnclosure === undefined) {
-                throw Error (`NameEnclosire ${dto.nameEnclosure} is InValid, must be string, length smaller or equal than 100 and not undefined`)
-            }
-
-            // Kiem tra areaSize
-            if (typeof dto.areaSize !== "string" || dto.areaSize.length > 50 || dto.areaSize === undefined) {
-                throw Error(`Enclosure areaSize of id ${dto.idEnclosure} was invalid, must be string, length smaller or equal than 50 and not undefined!`);
-            }
-
-            // Kiem tra climate
-            if (![Climate.Aquatic, Climate.Desert, Climate.Temperate, Climate.Tropical].includes(dto.climate) || dto.climate === undefined) {
-                throw Error(`Enclosure climate of id ${dto.idEnclosure} was invalid!, must be (Aquatic, Desert, Temperate, Tropical) and not undefined`);
-            }
-
-            // Kiem tra capacity
-            if (typeof dto.capacity !== "number" || dto.capacity === undefined || dto.capacity < 0) {
-                throw Error(`Enclosure capacity of id ${dto.idEnclosure} was invalid, must be number, not undefined and better or equal than 0!`);
             }
 
             // Sau khi kiem tra neu dung -> them mot enclosure vao
@@ -71,7 +48,7 @@ export class EnclosureService {
 
             const [rows] = await connection.query('SELECT * FROM enclosures');
             for (let i = 0; i < Number((rows as any).length > 0); i++){
-                console.log(rows)
+                return (rows as any[]);
             }
 
         } finally {
@@ -82,9 +59,7 @@ export class EnclosureService {
 
     // HAM DUNG DE UPDATE THONG TIN CUA ENCLOSURE (CHI CO MANAGER MOI DUOC UPDATE)
 
-    async update(id: string, dto: UpdateEnclosureDto, role?: string) {
-        if (role !== "Manager") {throw Error("Only manager can update enclosures!");}
-
+    async update(id: string, dto: UpdateEnclosureDto) {
         const connection = await pool.getConnection();
         try {
 
@@ -96,34 +71,20 @@ export class EnclosureService {
             const setClauses: string[] = [];
             const values: any[] = [];
 
-            // Kiem tra nameEnclosure
-            if (typeof dto.nameEnclosure === "string" && dto.nameEnclosure.length <= 100 && dto.nameEnclosure !== undefined) {
-                setClauses.push('nameEnclosure = ?');
-                values.push(dto.nameEnclosure);
-            }
+            // NameEnclosure
+            if (dto.nameEnclosure) { setClauses.push('nameEnclosure = ?'); values.push(dto.nameEnclosure); }
 
-            // Kiem tra areaSize
-            if (typeof dto.areaSize === "string"  && dto.areaSize.length <= 50 && dto.areaSize !== undefined) {
-                setClauses.push('areaSize = ?');
-                values.push(dto.areaSize);
-            }
+            // AreaSize
+            if (dto.areaSize) { setClauses.push('areaSize = ?'); values.push(dto.areaSize); }
 
-            // Kiem tra climate
-            if (dto.climate !== undefined) {
-                if ([Climate.Aquatic, Climate.Desert, Climate.Temperate, Climate.Tropical].includes(dto.climate)){
-                    setClauses.push('climate = ?');
-                    values.push(dto.climate);
-                }
-            }
+            // Climate
+            if (dto.climate) { setClauses.push('climate = ?'); values.push(dto.climate); }
 
-            // Kiem tra capacity
-            if (typeof dto.capacity === "number" && dto.capacity !== undefined && dto.capacity >= 0) {
-                setClauses.push('capacity = ?');
-                values.push(dto.capacity);
-            }
+            // Capacity
+            if (dto.capacity) { setClauses.push('capacity = ?'); values.push(dto.capacity); }
 
             // Neu kiem tra ma khong co thong tin nao dung -> return null
-            if (setClauses.length === 0){return null;}
+            if (setClauses.length === 0){ return null; }
 
             values.push(id);
             await connection.query(`UPDATE enclosures SET ${setClauses.join(', ')} WHERE idEnclosure = ?`, values);
@@ -142,9 +103,7 @@ export class EnclosureService {
 
     // HAM DUNG DE DELETE MOT ENCLOSURE (CHI CO MANAGER MOI DUOC DELETE)
 
-    async delete(id: string, role?: string) {
-
-        if (role !== "Manager") throw new Error("Only manager can delete enclosures!");
+    async delete(id: string) {
 
         const connection = await pool.getConnection();
         try {

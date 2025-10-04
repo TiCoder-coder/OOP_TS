@@ -1,0 +1,8 @@
+--------------- DELETE STAFF -------------------
+
+URL: http://localhost:3000/managers/staff1118
+
+
+--------------- DELETE MANAGER -----------------
+
+URL: http://localhost:3000/managers/mana4

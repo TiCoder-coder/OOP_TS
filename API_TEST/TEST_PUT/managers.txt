@@ -1,7 +1,10 @@
-URL: http://localhost:3000/managers/M01011?role=Manager
+URL: http://localhost:3000/managers/mana4
+
 
 {
-  "id": "M0101122",
-  "name": "Tone",
+  "id": "mana4",
+  "name": "Tonee",
+  "userName": "manager4",
+  "password": "manager@1234",
   "role": "Manager"
 }

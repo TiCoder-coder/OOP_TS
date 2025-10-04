@@ -14,25 +14,18 @@ exports.UpdateFoodDto = void 0;
 const enums_1 = require("../../enums/enums");
 const class_validator_1 = require("class-validator");
 class UpdateFoodDto {
-    constructor(data) {
-        data = data || {};
-        this.idFood = data.idFood;
-        this.nameFood = data.nameFood;
-        this.typeFood = data.typeFood;
-        this.caloriesPerUnit = data.caloriesPerUnit;
-    }
 }
 exports.UpdateFoodDto = UpdateFoodDto;
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], UpdateFoodDto.prototype, "idFood", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     __metadata("design:type", String)
 ], UpdateFoodDto.prototype, "nameFood", void 0);
 __decorate([

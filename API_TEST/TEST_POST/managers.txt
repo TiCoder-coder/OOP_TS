@@ -1,7 +1,20 @@
-URL: http://localhost:3000/managers?role=Manager
+----------MANAGER KHOI TAO BAN DAU -------------
+URL: http://localhost:3000/login
 
 {
-  "id": "M0101",
-  "name": "Donal Trump",
-  "role": "Manager"
+    "userName": "manager1",
+    "password": "manager@123"
+}
+
+
+---------- MANAGER THEM VAO SAU-----------------
+
+URL: http://localhost:3000/managers
+
+{
+    "id": "mana4",
+    "name": "Alice",
+    "userName": "manager4",
+    "password": "manager@123",
+    "role": "Manager"
 }

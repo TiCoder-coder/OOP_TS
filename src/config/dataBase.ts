@@ -1,5 +1,7 @@
 import mysql2 from "mysql2/promise";
 
+
+// Thong tin cua mysql de ket noi server
 const pool = mysql2.createPool({
     host: 'localhost',
     user: 'root',
@@ -10,6 +12,8 @@ const pool = mysql2.createPool({
     queueLimit: 0
 });
 
+
+// Ham dung de test ket noi voi database
 async function testConnection(retries = 3) {
     
     // Thu ket noi voi dataBase 3 lan neu khong duoc thi ngung 2s roi out (de xem co phan hoi gi khong)

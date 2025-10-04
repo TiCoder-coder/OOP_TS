@@ -1,7 +1,7 @@
 "use strict";
 // DINH NGHIA CAC ENUM TRONG ZOO_MANAGEMENT
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Climate = exports.TypeFood = exports.HealthStatus = exports.Gender = void 0;
+exports.Role = exports.Climate = exports.TypeFood = exports.HealthStatus = exports.Gender = void 0;
 // Set value for Gender --- use in class Animal
 var Gender;
 (function (Gender) {
@@ -34,4 +34,11 @@ var Climate;
     Climate["Aquatic"] = "Aquatic";
     Climate["Temperate"] = "Temperate";
 })(Climate || (exports.Climate = Climate = {}));
+;
+// Set value or Role --- use in check role
+var Role;
+(function (Role) {
+    Role["Staff"] = "Staff";
+    Role["Manager"] = "Manager";
+})(Role || (exports.Role = Role = {}));
 ;

@@ -7,12 +7,8 @@ export class animalService {
 
     // HAM DUNG DE TAO RA MOT ANIMAL (CHI CO MANAGER MOI DUOC TAO)
 
-    async create(dto: CreateAnimalDto, role : string){
+    async create(dto: CreateAnimalDto){
 
-        // Kiem tra role
-        if (role !== 'Manager'){
-            throw Error("Only manager can create animals");
-        }
         const connection = await pool.getConnection();
         try {
 
@@ -28,52 +24,11 @@ export class animalService {
                 throw Error(`Animal has id ${dto.id} was exists!`);
             }
 
-            // Kuem tra name
-            if (typeof dto.name !== "string" || dto.name.length > 100 ||  dto.name === undefined) {
-                throw Error(`The name ${dto.name} of animal is invalid, must be string, length smaller or equal than 0 and not undefined`)
-            }
-
-            // Kiem tra age
-            if (typeof dto.age !== 'number' || dto.age === undefined || dto.age < 0){
-                throw Error(`Age of animal ${dto.id} must larger or equal than 0, is number and not undefined!`);
-            }
-
-            // Kiem tra species
-            if (typeof dto.species !== "string" || dto.species.length > 100 || dto.species === undefined) {
-                throw Error (`Species ${dto.species} is invalid; must be string, length smaller or equal than 0 and not undefined`)
-            }
-
-            // Kiem tra gender
-            if (![Gender.Male, Gender.Female].includes(dto.gender) || dto.gender === undefined){
-                throw Error(`The gender of animal has id ${dto.id} is invalid, must be 'Male' or 'Female'!`);
-            }
-
-            // Kiem tra weight
-            if (typeof dto.weight !== "number" || dto.weight < 0 || dto.weight === undefined ) {
-                throw Error (`The weight ${dto.weight} is invalid; must be number, larger or equal than 0 and not undefined`)
-            }
-
-            // Kiem tra healthStatus
-            if (![HealthStatus.Healthy, HealthStatus.Quarantined, HealthStatus.Sick].includes(dto.healthStatus) || dto.healthStatus === undefined){
-                throw Error(`The healthStatus of animal ${dto.id} was invalid, must be 'Healthy', 'Quarantined' or 'Sick'`)
-            }
-
             // Kiem tra enclosureID
             if ((rows1 as any[]).length === 0){
                 throw Error(`Enclosure has id ${dto.enclosureId} was not found!`);
             }
 
-            // Kiem tra createAt
-            if (dto.createAt === undefined) {
-                
-                throw Error (`Invalid createAt, must not undefined and smaller or equal than upateAt!`);
-            }
-
-            // Kiem tra updateAt
-            if (dto.updateAt === undefined) {
-                throw Error(`Invalid updateAt, must not undefined and larger or equal than createAt!`);
-            }
-            
             // Sau khi kiem tra neu dung -> INSERT
             await connection.query(
                 "INSERT INTO animals (id, name, age, species, gender, weight, healthStatus, enclosureId, createAt, updateAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -105,7 +60,7 @@ export class animalService {
         try{
             const [rows] = await connection.query('SELECT * FROM animals');
             for (let i = 0; i < Number((rows as any).length > 0); i++){
-                console.log(rows)
+                return (rows as any[]);
             }
         } finally {
             connection.release();
@@ -114,12 +69,7 @@ export class animalService {
 
     // HAM DUNG DE UPDATE THONG TIN ANIMAL (CHI CO MANAGER MOI DUOC UPDATE)
 
-    async update(id: string, dto: UpdateAnimalDto, role?: "Manager") {
-
-        // Kiem tra role
-        if (role !== "Manager"){
-            throw Error("Only manager can update animals!");
-        }
+    async update(id: string, dto: UpdateAnimalDto) {
 
         const connection = await pool.getConnection();
         try {
@@ -138,65 +88,32 @@ export class animalService {
             const values: any[] = [];
 
             // Kiem tra name neu dung thi push vao 2 mang tren
-            if (typeof dto.name === "string" && dto.name.length <= 100 && dto.name !== undefined) {
-                setClauses.push('name = ?');
-                values.push(dto.name);
-            }
+            if (dto.name){ setClauses.push('name = ?'); values.push(dto.name); }
             
             // Kiem tra age
-            if (typeof dto.age === "number" && dto.age !== undefined && dto.age >= 0) {
-                setClauses.push('age = ?');
-                values.push(dto.age);
-            }
+            if (dto.age) { setClauses.push('age = ?'); values.push(dto.age); }
             
             // Kiem tra species
-            if (typeof dto.species === "string" && dto.species.length <= 100 && dto.species !== undefined) {
-                setClauses.push('species = ?');
-                values.push(dto.species);
-            }
+            if (dto.species) { setClauses.push('species = ?'); values.push(dto.species); }
             
             // Kiem tra gender
-            if (dto.gender !== undefined) {
-                if (![Gender.Female, Gender.Male].includes(dto.gender)){
-                    throw new Error(`Invalid gender: ${dto.gender}`);
-                }
-                setClauses.push('gender = ?');
-                values.push(dto.gender);
-            }
+            if (dto.gender) { setClauses.push('gender = ?'); values.push(dto.gender); }
+            
 
             // Kiem tra weight
-            if (typeof dto.weight === "number" && dto.weight !== undefined && dto.weight >= 0) {
-                setClauses.push('weight = ?');
-                values.push(dto.weight);
-            }
+            if (dto.weight) { setClauses.push('weight = ?'); values.push(dto.weight); }
 
             // Kiem tra healthStatus
-            if (dto.healthStatus !== undefined) {
-
-                if (![HealthStatus.Healthy, HealthStatus.Quarantined, HealthStatus.Sick].includes(dto.healthStatus)){
-                    throw new Error(`Invalid healthStatus: ${dto.healthStatus}`);
-                }
-                setClauses.push('healthStatus = ?');
-                values.push(dto.healthStatus);
-            }
+            if (dto.healthStatus) { setClauses.push('healthStatus = ?'); values.push(dto.healthStatus); }
 
             // Kiem tra enclosureId
-            if ((rows2 as any[]).length > 0) {
-                setClauses.push('enclosureId = ?');
-                values.push(dto.enclosureId);
-            }
+            if ((rows2 as any[]).length > 0) { setClauses.push('enclosureId = ?'); values.push(dto.enclosureId); }
 
             // Kiem tra createAt
-            if (dto.createAt !== undefined) {
-                setClauses.push('createAt = ?');
-                values.push(dto.createAt);
-            }
+            if (dto.createAt) { setClauses.push('createAt = ?'); values.push(dto.createAt); }
 
             // Kiem tra updateAt
-            if (dto.updateAt !== undefined) {
-                setClauses.push('updateAt = ?');
-                values.push(dto.updateAt);
-            }
+            if (dto.updateAt) { setClauses.push('updateAt = ?'); values.push(dto.updateAt); }
 
             if (setClauses.length === 0) {
                 return null;
@@ -223,12 +140,8 @@ export class animalService {
 
     // HAM DUNG DE DELETE ANIMAL (CHI CO MANAGER MOI DUOC DELETE)
     
-    async delete (id: string, role: string){
+    async delete (id: string){
 
-        // Kiem tra role
-        if (role != "Manager"){
-            throw Error("Only manager can delete animals!");
-        }
         const connection = await pool.getConnection();
         try{
             // Kiem tra xem animal muon xoa co ton tai khong

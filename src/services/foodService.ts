@@ -5,160 +5,115 @@ import pool from "../config/dataBase"
 
 export class FoodService {
 
-  // HAM DUNG DE TAO RA FOOD (CHI CO MANAGER MOI DUOC TAO)
+	// HAM DUNG DE TAO RA FOOD (CHI CO MANAGER MOI DUOC TAO)
 
-  async create(dto: CreateFoodDto, role?: "Manager") {
+	async create(dto: CreateFoodDto) {
 
-    // Kiem tra role co phai la manager khong
-    if (role !== "Manager") {
-      throw Error("Only manager can create food!");
-    }
+		const connection = await pool.getConnection();
 
-    const connection = await pool.getConnection();
+		try {
+		
+			// Kiem tra idFood do da ton tai hay chua --- Neu ton tai roi -> false
+			const [rows] = await connection.query('SELECT idFood FROM foods WHERE idFood = ?', [dto.idFood]);
+			if ((rows as any[]).length > 0) {
+				throw Error(`Food has id ${dto.idFood} was exists!`);
+			}
 
-    try {
-      
-      // Kiem tra idFood do da ton tai hay chua --- Neu ton tai roi -> false
-      const [rows] = await connection.query('SELECT idFood FROM foods WHERE idFood = ?', [dto.idFood]);
-      if ((rows as any[]).length > 0) {
-        throw Error(`Food has id ${dto.idFood} was exists!`);
-      }
+			// Create
+			await connection.query(
+				'INSERT INTO foods (idFood, nameFood, typeFood, caloriesPerUnit) VALUES (?, ?, ?, ?)',
+				[dto.idFood, dto.nameFood, dto.typeFood, dto.caloriesPerUnit]
+			);
 
-      // Kiem tra name
-      if (typeof dto.nameFood !== "string"  || dto.nameFood === undefined || dto.nameFood.length >100) {
-        throw Error(`Invalid ${dto.nameFood}, must be string, not undefined and smaller or equal than 100!`);
-      }
+			return ({
+				idFood: dto.idFood,
+				nameFood: dto.nameFood,
+				typeFood: dto.typeFood,
+				caloriesPerUnit: dto.caloriesPerUnit
+			});
+		} finally {
+			connection.release();
+		}
+	}
 
-      // Kiem tra typeFood
-      if (dto.typeFood === undefined || ![TypeFood.Fish, TypeFood.Insect, TypeFood.Meat, TypeFood.Plant].includes(dto.typeFood)) {
-        throw Error(`Invalid ${dto.typeFood}, must be undefined and include[Fish, Insect, Meat, Plant]`);
-      }
+	// HAM DUNG DE REVIEW FOOD
 
-      // Kiem tra caloriesPerUnit
-      if (typeof dto.caloriesPerUnit !== "number" && dto.caloriesPerUnit === undefined || dto.caloriesPerUnit < 0 || dto.caloriesPerUnit > 300) {
-        throw Error(`Invalid ${dto.caloriesPerUnit}; must be number, not undefined, better or equal than 0 and smaller or equal than 300`);
-      }
+	async review() {
+		const connection = await pool.getConnection();
 
-      // Create
-      await connection.query(
-        'INSERT INTO foods (idFood, nameFood, typeFood, caloriesPerUnit) VALUES (?, ?, ?, ?)',
-        [dto.idFood, dto.nameFood, dto.typeFood, dto.caloriesPerUnit]
-      );
+		try {
+			const [rows] = await connection.query('SELECT * FROM foods');
+			for (let i = 0; i < Number((rows as any).length > 0); i++) { return (rows as any[]); }
 
-      return ({
-        idFood: dto.idFood,
-        nameFood: dto.nameFood,
-        typeFood: dto.typeFood,
-        caloriesPerUnit: dto.caloriesPerUnit
-      });
-    } finally {
-      connection.release();
-    }
-  }
+		} finally {
+			connection.release();
+		}
+	}
 
-  // HAM DUNG DE REVIEW FOOD
+	// HAM DUNG DE UPDATE FOOD (CHI CO MANAGER MOI DUOC UPDATE)
 
-  async review() {
+	async update(id: string, dto: UpdateFoodDto) {
 
-    const connection = await pool.getConnection();
+		const connection = await pool.getConnection();
 
-    try {
+		try {
+			// Kiem tra id muon update co ton tai khong --- Neu ton tai -> true
+			const [rows] = await connection.query('SELECT * FROM foods WHERE idFood = ?', [id]);
+			if ((rows as any[]).length === 0) {return null;}
 
-      const [rows] = await connection.query('SELECT * FROM foods');
-      for (let i = 0; i < Number((rows as any).length > 0); i++){
-        console.log(rows);
-      }
+			// Tao ra 2 danh sach dung de luu tru
+			const setClauses: string[] = [];
+			const values: any[] = [];
 
-    } finally {
-      connection.release();
-    }
-  }
+			// NameFood
+			if (dto.nameFood) { setClauses.push('nameFood = ?'); values.push(dto.nameFood); }
 
-  // HAM DUNG DE UPDATE FOOD (CHI CO MANAGER MOI DUOC UPDATE)
+			// TypeFood
+			if (dto.typeFood) { setClauses.push('typeFood = ?'); values.push(dto.typeFood); }
 
-  async update(id: string, dto: UpdateFoodDto, role?: "Manager") {
+			// CaloriesPerUnit
+			if (dto.caloriesPerUnit) { setClauses.push('caloriesPerUnit = ?'); values.push(dto.caloriesPerUnit); }
 
-    // Kiem tra role
-    if (role !== "Manager") {
-      throw Error("Only manager can update food!");
-    }
+			// Neu khong co du lieu nao thoa man -> return null
+			if (setClauses.length === 0) {
+				return null;
+			}
 
-    const connection = await pool.getConnection();
+			values.push(id);
+			await connection.query(`UPDATE foods SET ${setClauses.join(', ')} WHERE idFood = ?`, values);
+			
+			return ({
+				idFood: dto.idFood,
+				nameFood: dto.nameFood,
+				typeFood: dto.typeFood,
+				caloriesPerUnit: dto.caloriesPerUnit
+			});
 
-    try {
+		} finally {
+			connection.release();
+		}
+	}
 
-      // Kiem tra id muon update co ton tai khong --- Neu ton tai -> true
-      const [rows] = await connection.query('SELECT * FROM foods WHERE idFood = ?', [id]);
-      if ((rows as any[]).length === 0) return null;
+	// HAM DUNG DE DELTE FOOD (CHI CO MANAGER MOI DUOC DELETE)
 
-      // Tao ra 2 danh sach dung de luu tru
-      const setClauses: string[] = [];
-      const values: any[] = [];
+	async delete(id: string) {
 
-      // Kiem tra nameFood
-      if (typeof dto.nameFood === "string" && dto.nameFood !== undefined && dto.nameFood.length <= 100) {
-        setClauses.push('nameFood = ?');
-        values.push(dto.nameFood); 
-      }
+		const connection = await pool.getConnection();
 
-      // Kiem tra typeFood
-      if (dto.typeFood !== undefined) {
+		try {
 
-        if (![TypeFood.Fish, TypeFood.Insect, TypeFood.Meat, TypeFood.Plant].includes(dto.typeFood)){
-          throw Error(`Invalid typeFood: ${dto.typeFood}`);
-        }
+			// Lay tat ca cac thong tin cua foof delete
+			const [rows] = await connection.query('SELECT * FROM foods WHERE idFood = ?', [id]);
 
-        setClauses.push('typeFood = ?');
-        values.push(dto.typeFood);
-      }
+			// Neu khong co thong tin -> false
+			if ((rows as any[]).length === 0) return false;
 
-      // Kiem tra caloriesPerUnit
-      if (typeof dto.caloriesPerUnit === "number" && dto.caloriesPerUnit !== undefined && dto.caloriesPerUnit >= 0 && dto.caloriesPerUnit <= 300) {
-        setClauses.push('caloriesPerUnit = ?');
-        values.push(dto.caloriesPerUnit);
-      }
+			// Neu co thi xoa
+			await connection.query('DELETE FROM foods WHERE idFood = ?', [id]);
+			return true;
 
-      // Neu khong co du lieu nao thoa man -> return null
-      if (setClauses.length === 0) {
-        return null;
-      }
-
-      values.push(id);
-      await connection.query(`UPDATE foods SET ${setClauses.join(', ')} WHERE idFood = ?`, values);
-      
-      return ({
-        idFood: dto.idFood,
-        nameFood: dto.nameFood,
-        typeFood: dto.typeFood,
-        caloriesPerUnit: dto.caloriesPerUnit
-      });
-    } finally {
-      connection.release();
-    }
-  }
-
-  // HAM DUNG DE DELTE FOOD (CHI CO MANAGER MOI DUOC DELETE)
-
-  async delete(id: string, role?: "Manager") {
-    
-    if (role !== "Manager") throw Error("Only manager can delete food!");
-
-    const connection = await pool.getConnection();
-    
-    try {
-
-      // Lay tat ca cac thong tin cua foof delete
-      const [rows] = await connection.query('SELECT * FROM foods WHERE idFood = ?', [id]);
-
-      // Neu khong co thong tin -> false
-      if ((rows as any[]).length === 0) return false;
-
-      // Neu co thi xoa
-      await connection.query('DELETE FROM foods WHERE idFood = ?', [id]);
-      return true;
-
-    } finally {
-      connection.release();
-    }
-  }
+		} finally {
+			connection.release();
+		}
+	}
 }

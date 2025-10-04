@@ -13,31 +13,23 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateFeedRecordDto = void 0;
 const class_validator_1 = require("class-validator");
 class CreateFeedRecordDto {
-    constructor(data) {
-        data = data || {};
-        this.idFeedRecord = data.idFeedRecord;
-        this.animalIdFeedRecord = data.animalIdFeedRecord;
-        this.foodId = data.foodId;
-        this.quantity = data.quantity;
-        this.feedAt = data.feedAt;
-    }
 }
 exports.CreateFeedRecordDto = CreateFeedRecordDto;
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateFeedRecordDto.prototype, "idFeedRecord", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateFeedRecordDto.prototype, "animalIdFeedRecord", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateFeedRecordDto.prototype, "foodId", void 0);

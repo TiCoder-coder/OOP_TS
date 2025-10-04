@@ -12,22 +12,18 @@ class FeedRecordService {
         try {
             // Kiem tra idFeedRecord da ton tai hay chua --- Neu ton tai -> false
             const [rows] = await connection.query('SELECT idFeedRecord FROM feed_records WHERE idFeedRecord = ?', [dto.idFeedRecord]);
-            // Kiem tra idfood co ton tai khong --- Neu ton tai -> true
-            const [rows1] = await connection.query('SELECT idFood FROM foods WHERE idFood = ?', [dto.foodId]);
-            // Kiem tra xem animals co ton tai khong --- Neu ton tai -> true
-            const [rows2] = await connection.query('SELECT id FROM animals WHERE id = ?', [dto.animalIdFeedRecord]);
             if (rows.length > 0) {
                 throw Error(`FeedRecord has id ${dto.idFeedRecord} was exists!`);
             }
-            if (typeof dto.animalIdFeedRecord !== "string" || dto.animalIdFeedRecord === undefined || rows2.length === 0) {
-                throw Error(`AnimalId ${dto.animalIdFeedRecord} in feedRecord not found!`);
-            }
-            if (typeof dto.foodId !== "string" || dto.foodId === undefined || rows1.length === 0) {
+            // Kiem tra idfood co ton tai khong --- Neu ton tai -> true
+            const [rows1] = await connection.query('SELECT idFood FROM foods WHERE idFood = ?', [dto.foodId]);
+            if (rows1.length === 0) {
                 throw Error(`FoodId ${dto.foodId} in feedRecord not found!`);
             }
-            // Kiem tra quantity
-            if (typeof dto.quantity !== "number" && dto.quantity === undefined || dto.quantity < 0) {
-                throw Error(`Quantity ${dto.quantity} in feedRecord must is number, not undefined and larger or equal than 0!`);
+            // Kiem tra xem animals co ton tai khong --- Neu ton tai -> true
+            const [rows2] = await connection.query('SELECT id FROM animals WHERE id = ?', [dto.animalIdFeedRecord]);
+            if (rows2.length === 0) {
+                throw Error(`AnimalId ${dto.animalIdFeedRecord} in feedRecord not found!`);
             }
             // create
             await connection.query('INSERT INTO feed_records (idFeedRecord, animalIdFeedRecord, foodId, quantity, feedAt) VALUES (?, ?, ?, ?, ?)', [dto.idFeedRecord, dto.animalIdFeedRecord, dto.foodId, dto.quantity, dto.feedAt]);
@@ -57,11 +53,7 @@ class FeedRecordService {
         }
     }
     // HAM DUNG DE UPDATE LAI FEEDRECORD (CHI CO MANAGER MOI DUOC UPDATE)
-    async update(id, dto, role) {
-        // Kiem tra role
-        if (role !== "Manager") {
-            throw Error("Only manager can update feed record!");
-        }
+    async update(id, dto) {
         const connection = await dataBase_1.default.getConnection();
         try {
             // Kiem tra xem id cua feedRecord da ton tai chua --- Neu ton tai -> false
@@ -87,15 +79,11 @@ class FeedRecordService {
                 values.push(dto.foodId);
             }
             // Kiem tra quantity
-            if (typeof dto.quantity === "number" && dto.quantity !== undefined && dto.quantity >= 0) {
-                setClauses.push('quantity = ?');
-                values.push(dto.quantity);
-            }
+            setClauses.push('quantity = ?');
+            values.push(dto.quantity);
             // Kiem tra feedAt
-            if (dto.feedAt !== undefined) {
-                setClauses.push('feedAt = ?');
-                values.push(dto.feedAt);
-            }
+            setClauses.push('feedAt = ?');
+            values.push(dto.feedAt);
             if (setClauses.length === 0) {
                 return null;
             }
@@ -113,9 +101,7 @@ class FeedRecordService {
             connection.release();
         }
     }
-    async delete(id, role) {
-        if (role !== "Manager")
-            throw new Error("Only manager can delete feed record!");
+    async delete(id) {
         const connection = await dataBase_1.default.getConnection();
         try {
             // Kiem tra xem feedRecord co ton tai khong de xoa

@@ -4,13 +4,19 @@ import { UpdateFoodDto } from "../dtos/food/updateFoodDto"
 import {validate} from "class-validator"
 import { FoodService } from "../services/foodService"
 import { plainToInstance } from "class-transformer"
+import { authMiddleware } from "../middleware/auth"
+import { Role } from "../enums/enums"
 
 const router = Router();
 const service = new FoodService();
 
+
+// ---------------------------------------- CAC CRUD SE KET HOP VOI authMiddleware DE KIEM TRA TOKEN VA TOLE CO DUNG KHONG  ----------------------------------------
+
+
 // CREATE FOOD: DUNG DE GOI PHUONG THUC POST -> TAO RA FOOD (CHI CO MANAGER MOI DUOC TAO) ======================================================================================================================================================
 
-router.post("/", async (req: Request, res: Response) => { 
+router.post("/", authMiddleware([Role.Manager]), async (req: Request, res: Response) => { 
 
     if (!req.body || Object.keys(req.body).length === 0) {
         return res.status(400).json({ errors: "Request body is empty or missing!" });
@@ -26,17 +32,13 @@ router.post("/", async (req: Request, res: Response) => {
 
     try {
 
-        // Chi co manager moi duoc them food
-        const role = req.query.role as string;
-        if (role != "Manager"){
-            return res.status(403).json({error: `Only manager can create food!`});
-        }
-        const food = service.create(dto, role);
+        const food = await service.create(dto);
 
         res.status(201).json(food);
     } catch (error: any){
         console.log("Error creating food: ", error.message);
         res.status(500).json({errors: error.message});
+        return;
     }
 })
 
@@ -45,18 +47,19 @@ router.post("/", async (req: Request, res: Response) => {
 router.get('/', async (req: Request, res: Response) => {
     try{
 
-        const food = service.review();
+        const food = await service.review();
         res.status(200).json(food);
     } catch (error: any){
 
         console.log("Error getting food: ", error.message);
         res.status(500).json({errors: error.message});
+        return;
     }
 })
 
 // UPDATE FOOD: DUNG DE GOI PHUONG THUC PUT -> UPDATE THONG TIN CUA FOOD (CHI CO MANAGER MOI DUOC UPDATE) ======================================================================================================================================================
 
-router.put("/:id", async (req: Request, res: Response) => {
+router.put("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
     const dto = plainToInstance(UpdateFoodDto, req.body);
 
     const errors = await validate(dto);
@@ -66,13 +69,8 @@ router.put("/:id", async (req: Request, res: Response) => {
 
     try {
 
-        const role = req.query.role as string;
-        if (role != "Manager"){
-            return res.status(403).json({error: `Only manager can update food!`});
-        }
-
         // update food
-        const updateFood = service.update(req.params.id, dto, req.query.role as "Manager");
+        const updateFood = await service.update(req.params.id, dto);
 
         // Kiem tra update co thanh cong hya khong
         if (!updateFood){
@@ -84,23 +82,19 @@ router.put("/:id", async (req: Request, res: Response) => {
 
         console.log("Error updating animals: ", error.message);
         res.status(500).json({errors: error.message});
+        return;
     }
 })
 
 // DELETE FOOD: DUNG DE GOI PHUONG THUC DELETE ->  XOA THONG TIN CUA FOOD (CHI CO MANAGER MOI DUOC XOA)======================================================================================================================================================
 
-router.delete("/:id", async (req: Request, res: Response) => {
+router.delete("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
     
     // Chi co manager moi duoc xoa thong tin cua food di
     try {
 
-        const role = req.query.role as string;
-        if (role != "Manager"){
-            return res.status(403).json({error: `Only manager can delete food!`});
-        }
-
         // Delete food
-        const deleteFood = service.delete(req.params.id, req.query.role as "Manager");
+        const deleteFood = await service.delete(req.params.id);
 
         // Kiem tra xem delete co thanh cong hay khong
         if (!deleteFood){
@@ -111,6 +105,7 @@ router.delete("/:id", async (req: Request, res: Response) => {
     } catch (error: any){
         console.log("Error deleting animals: ", error.message);
         res.status(500).json({errors: error.message});
+        return;
     }
 })
 

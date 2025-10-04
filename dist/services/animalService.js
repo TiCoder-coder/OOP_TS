@@ -4,15 +4,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.animalService = void 0;
-const enums_1 = require("../enums/enums");
 const dataBase_1 = __importDefault(require("../config/dataBase"));
 class animalService {
     // HAM DUNG DE TAO RA MOT ANIMAL (CHI CO MANAGER MOI DUOC TAO)
-    async create(dto, role) {
-        // Kiem tra role
-        if (role !== 'Manager') {
-            throw Error("Only manager can create animals");
-        }
+    async create(dto) {
         const connection = await dataBase_1.default.getConnection();
         try {
             // Check tat ca cac thong tin truoc khi create
@@ -23,41 +18,9 @@ class animalService {
             if (rows2.length > 0) {
                 throw Error(`Animal has id ${dto.id} was exists!`);
             }
-            // Kuem tra name
-            if (typeof dto.name !== "string" || dto.name.length > 100 || dto.name === undefined) {
-                throw Error(`The name ${dto.name} of animal is invalid, must be string, length smaller or equal than 0 and not undefined`);
-            }
-            // Kiem tra age
-            if (typeof dto.age !== 'number' || dto.age === undefined || dto.age < 0) {
-                throw Error(`Age of animal ${dto.id} must larger or equal than 0, is number and not undefined!`);
-            }
-            // Kiem tra species
-            if (typeof dto.species !== "string" || dto.species.length > 100 || dto.species === undefined) {
-                throw Error(`Species ${dto.species} is invalid; must be string, length smaller or equal than 0 and not undefined`);
-            }
-            // Kiem tra gender
-            if (![enums_1.Gender.Male, enums_1.Gender.Female].includes(dto.gender) || dto.gender === undefined) {
-                throw Error(`The gender of animal has id ${dto.id} is invalid, must be 'Male' or 'Female'!`);
-            }
-            // Kiem tra weight
-            if (typeof dto.weight !== "number" || dto.weight < 0 || dto.weight === undefined) {
-                throw Error(`The weight ${dto.weight} is invalid; must be number, larger or equal than 0 and not undefined`);
-            }
-            // Kiem tra healthStatus
-            if (![enums_1.HealthStatus.Healthy, enums_1.HealthStatus.Quarantined, enums_1.HealthStatus.Sick].includes(dto.healthStatus) || dto.healthStatus === undefined) {
-                throw Error(`The healthStatus of animal ${dto.id} was invalid, must be 'Healthy', 'Quarantined' or 'Sick'`);
-            }
             // Kiem tra enclosureID
             if (rows1.length === 0) {
                 throw Error(`Enclosure has id ${dto.enclosureId} was not found!`);
-            }
-            // Kiem tra createAt
-            if (dto.createAt === undefined) {
-                throw Error(`Invalid createAt, must not undefined and smaller or equal than upateAt!`);
-            }
-            // Kiem tra updateAt
-            if (dto.updateAt === undefined) {
-                throw Error(`Invalid updateAt, must not undefined and larger or equal than createAt!`);
             }
             // Sau khi kiem tra neu dung -> INSERT
             await connection.query("INSERT INTO animals (id, name, age, species, gender, weight, healthStatus, enclosureId, createAt, updateAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [dto.id, dto.name, dto.age, dto.species, dto.gender, dto.weight, dto.healthStatus, dto.enclosureId, dto.createAt, dto.updateAt]);
@@ -92,11 +55,7 @@ class animalService {
         }
     }
     // HAM DUNG DE UPDATE THONG TIN ANIMAL (CHI CO MANAGER MOI DUOC UPDATE)
-    async update(id, dto, role) {
-        // Kiem tra role
-        if (role !== "Manager") {
-            throw Error("Only manager can update animals!");
-        }
+    async update(id, dto) {
         const connection = await dataBase_1.default.getConnection();
         try {
             // Kiem tra du lieu truoc khi update
@@ -111,56 +70,33 @@ class animalService {
             const setClauses = [];
             const values = [];
             // Kiem tra name neu dung thi push vao 2 mang tren
-            if (typeof dto.name === "string" && dto.name.length <= 100 && dto.name !== undefined) {
-                setClauses.push('name = ?');
-                values.push(dto.name);
-            }
+            setClauses.push('name = ?');
+            values.push(dto.name);
             // Kiem tra age
-            if (typeof dto.age === "number" && dto.age !== undefined && dto.age >= 0) {
-                setClauses.push('age = ?');
-                values.push(dto.age);
-            }
+            setClauses.push('age = ?');
+            values.push(dto.age);
             // Kiem tra species
-            if (typeof dto.species === "string" && dto.species.length <= 100 && dto.species !== undefined) {
-                setClauses.push('species = ?');
-                values.push(dto.species);
-            }
+            setClauses.push('species = ?');
+            values.push(dto.species);
             // Kiem tra gender
-            if (dto.gender !== undefined) {
-                if (![enums_1.Gender.Female, enums_1.Gender.Male].includes(dto.gender)) {
-                    throw new Error(`Invalid gender: ${dto.gender}`);
-                }
-                setClauses.push('gender = ?');
-                values.push(dto.gender);
-            }
-            // Kiem tra weight
-            if (typeof dto.weight === "number" && dto.weight !== undefined && dto.weight >= 0) {
-                setClauses.push('weight = ?');
-                values.push(dto.weight);
-            }
+            setClauses.push('gender = ?');
+            values.push(dto.gender);
+            setClauses.push('weight = ?');
+            values.push(dto.weight);
             // Kiem tra healthStatus
-            if (dto.healthStatus !== undefined) {
-                if (![enums_1.HealthStatus.Healthy, enums_1.HealthStatus.Quarantined, enums_1.HealthStatus.Sick].includes(dto.healthStatus)) {
-                    throw new Error(`Invalid healthStatus: ${dto.healthStatus}`);
-                }
-                setClauses.push('healthStatus = ?');
-                values.push(dto.healthStatus);
-            }
+            setClauses.push('healthStatus = ?');
+            values.push(dto.healthStatus);
             // Kiem tra enclosureId
             if (rows2.length > 0) {
                 setClauses.push('enclosureId = ?');
                 values.push(dto.enclosureId);
             }
             // Kiem tra createAt
-            if (dto.createAt !== undefined) {
-                setClauses.push('createAt = ?');
-                values.push(dto.createAt);
-            }
+            setClauses.push('createAt = ?');
+            values.push(dto.createAt);
             // Kiem tra updateAt
-            if (dto.updateAt !== undefined) {
-                setClauses.push('updateAt = ?');
-                values.push(dto.updateAt);
-            }
+            setClauses.push('updateAt = ?');
+            values.push(dto.updateAt);
             if (setClauses.length === 0) {
                 return null;
             }
@@ -184,11 +120,7 @@ class animalService {
         }
     }
     // HAM DUNG DE DELETE ANIMAL (CHI CO MANAGER MOI DUOC DELETE)
-    async delete(id, role) {
-        // Kiem tra role
-        if (role != "Manager") {
-            throw Error("Only manager can delete animals!");
-        }
+    async delete(id) {
         const connection = await dataBase_1.default.getConnection();
         try {
             // Kiem tra xem animal muon xoa co ton tai khong

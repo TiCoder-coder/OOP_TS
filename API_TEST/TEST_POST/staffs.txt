@@ -1,6 +1,22 @@
-URL: http://localhost:3000/staffs?role=Manager
+------------- MANAGER KHOI TAO BEN DAU -----------------
+
+URL: http://localhost:3000/login
 
 {
-  "id": "S0101",
-  "name": "John Doe"
+    "userName": "staff",
+    "password": "staff@123"
+}
+
+
+------------- MANAGER DUOC THEM VAO SAU ----------------
+
+URL: http://localhost:3000/managers
+
+
+{
+    "id": "staff1118",
+    "name": "Tony",
+    "userName": "staff233",
+    "password": "staff@123",
+    "role": "Staff"
 }

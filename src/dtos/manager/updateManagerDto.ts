@@ -1,18 +1,31 @@
 // DINH NGHIA HAM DUNG DE TAO UPDATE MANAGER --- KIEM TRA THONG TIN NEU DUNG THI MOI UPDATE
 
-import { UpdateStaffDto } from "../staff/updateStaffDto";
-import {Equals, IsNotEmpty, IsOptional} from "class-validator";
+import {IsString, IsNotEmpty, IsEnum, Length } from "class-validator";
+import { Role } from "../../enums/enums";
 
-export class updateManagerDto extends UpdateStaffDto {
-
-    @IsOptional()
-    @Equals("Manager")
+export class updateManagerDto {
+    @IsString()
+    @Length(3, 100)
     @IsNotEmpty()
-    role?: "Manager";
+    id : string;
 
-    constructor(data: any) {
-        super(data);
-        data = data || {};
-        this.role = data.role || "Manager";
-    }
+    @IsString()
+    @Length(3, 100)
+    @IsNotEmpty()
+    name : string;
+
+
+    @IsString()
+    @Length(3, 100)
+    @IsNotEmpty()
+    userName: string;
+
+    @IsEnum(Role)
+    @IsNotEmpty()
+    role : Role;
+
+    @IsString()
+    @Length(3, 255)
+    @IsNotEmpty()
+    password: string;
 }

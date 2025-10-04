@@ -14,31 +14,23 @@ exports.CreateEnclosureDto = void 0;
 const enums_1 = require("../../enums/enums");
 const class_validator_1 = require("class-validator");
 class CreateEnclosureDto {
-    constructor(data) {
-        data = data || {};
-        this.idEnclosure = data.idEnclosure;
-        this.nameEnclosure = data.nameEnclosure;
-        this.areaSize = data.areaSize;
-        this.climate = data.climate;
-        this.capacity = data.capacity;
-    }
 }
 exports.CreateEnclosureDto = CreateEnclosureDto;
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateEnclosureDto.prototype, "idEnclosure", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateEnclosureDto.prototype, "nameEnclosure", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(50),
+    (0, class_validator_1.Length)(3, 50),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateEnclosureDto.prototype, "areaSize", void 0);

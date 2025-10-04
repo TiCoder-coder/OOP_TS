@@ -14,30 +14,17 @@ exports.CreateAnimalDto = void 0;
 const class_validator_1 = require("class-validator");
 const enums_1 = require("../../enums/enums");
 class CreateAnimalDto {
-    constructor(data) {
-        data = data || {};
-        this.id = data.id;
-        this.name = data.name;
-        this.age = data.age;
-        this.species = data.species;
-        this.gender = data.gender;
-        this.weight = data.weight;
-        this.healthStatus = data.healthStatus;
-        this.enclosureId = data.enclosureId;
-        this.createAt = data.createAt;
-        this.updateAt = data.updateAt;
-    }
 }
 exports.CreateAnimalDto = CreateAnimalDto;
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateAnimalDto.prototype, "id", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateAnimalDto.prototype, "name", void 0);
@@ -49,7 +36,7 @@ __decorate([
 ], CreateAnimalDto.prototype, "age", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateAnimalDto.prototype, "species", void 0);
@@ -71,7 +58,7 @@ __decorate([
 ], CreateAnimalDto.prototype, "healthStatus", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(100),
+    (0, class_validator_1.Length)(3, 100),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateAnimalDto.prototype, "enclosureId", void 0);

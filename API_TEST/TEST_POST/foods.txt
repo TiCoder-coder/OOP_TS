@@ -1,9 +1,9 @@
-URL: http://localhost:3000/foods?role = Manager
+URL: http://localhost:3000/foods
 
 
 {
-    "idFood": "FD0101",
+    "idFood": "FD01011578",
     "nameFood": "Beaf",
     "typeFood": "Meat",
-    "caloriesPerUnit": "100"
+    "caloriesPerUnit": 100
 }
