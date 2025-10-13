@@ -1,31 +1,31 @@
 // DINH NGHIA HAM DUNG DE TAO UPDATE MANAGER --- KIEM TRA THONG TIN NEU DUNG THI MOI UPDATE
 
-import {IsString, IsNotEmpty, IsEnum, Length } from "class-validator";
+import {IsString, IsNotEmpty, IsEnum, Length, IsOptional } from "class-validator";
 import { Role } from "../../enums/enums";
 
 export class updateManagerDto {
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     id : string;
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     name : string;
 
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     userName: string;
 
     @IsEnum(Role)
-    @IsNotEmpty()
+    @IsOptional()
     role : Role;
 
     @IsString()
     @Length(3, 255)
-    @IsNotEmpty()
+    @IsOptional()
     password: string;
 }

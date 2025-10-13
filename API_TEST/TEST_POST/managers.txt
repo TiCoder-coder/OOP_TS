@@ -1,5 +1,4 @@
 ----------MANAGER KHOI TAO BAN DAU -------------
-URL: http://localhost:3000/login
 
 {
     "userName": "manager1",
@@ -9,8 +8,6 @@ URL: http://localhost:3000/login
 
 ---------- MANAGER THEM VAO SAU-----------------
 
-URL: http://localhost:3000/managers
-
 {
     "id": "mana4",
     "name": "Alice",
@@ -18,3 +15,4 @@ URL: http://localhost:3000/managers
     "password": "manager@123",
     "role": "Manager"
 }
+

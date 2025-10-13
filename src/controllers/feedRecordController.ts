@@ -1,116 +1,114 @@
-import { Router, Request, Response} from "express";                                     // Router: dung de dinh nghia duong dan cho ung dung, Request: yeu cau http, Response: dai hien cho phan hoi
-import { plainToInstance } from "class-transformer";                                    // dung de chuyen mot object thong thuong trong DTO thanh instance
-import  {validate} from "class-validator";                                              // dung de kiem tra tinh hop le cua du lieu trong DTO
+import {validate} from "class-validator";                                              // dung de kiem tra tinh hop le cua du lieu trong DTO
 import {CreateFeedRecordDto} from "../dtos/feedRecord/createFeedRecordDto";
 import {UpdateFeedRecordDto} from "../dtos/feedRecord/updateFeedRecordDto";
 import {FeedRecordService} from "../services/feedRecordService";
-import { authMiddleware } from "../middleware/auth";
+import {Controller, Tags, Post, Get, Put, Delete, Path, Body, SuccessResponse, Route, Security} from "tsoa"
+// Controller: dinh nghia mot lop la controller, Route: nhom cac duong dan thanh duong dan chinh, Tag: nhom cac API trong swagger
+//  Path: lay tham so URL, Body: lay du lieu body
 import { Role } from "../enums/enums";
+import { plainToInstance } from "class-transformer";
 
-const router = Router();                                                                // dung de dinh nghia cac endpoint cho CRUD trong Animal
-const service = new FeedRecordService();
-
-
-// ---------------------------------------- CAC CRUD SE KET HOP VOI authMiddleware DE KIEM TRA TOKEN VA TOLE CO DUNG KHONG  ----------------------------------------
-
-
-//CREATE NEW FEEDRECORD: DUNG DE GOI PHUONG THUC POST -> TAO RA FEEDRECORD - BAO CAO CHO AN ==================================================================================================================================================================================================================
-// STAFF VA MANAAGER DEU DUOC TAO BAO CAO
-
-router.post("/", authMiddleware([Role.Manager, Role.Staff]), async (req: Request, res: Response) => {                                 // post tai duong dan goc 
-    
-    if (!req.body || Object.keys(req.body).length === 0) {
-        return res.status(400).json({ errors: "Request body is empty or missing!" });
-    }
-    console.log("Received body: ", req.body);
-
-    const dto = plainToInstance(CreateFeedRecordDto, req.body);                          // chuyen doi du lieu json (createFeedRecordDto) thanh instance
-    const errors = await validate(dto); 
-    if (errors.length > 0) {
-        return res.status(400).json({errors: "Invalid data", details: errors});       // in ra loi 400 (Bad Request) -- du lieu bi sai
-    }
-
-    try {
-
-        const feedRecord = await service.create(dto);                                          // goi phuong thuc create tu feedRecordService va truyen cho no dto, role
-        res.status(201).json(feedRecord);                                               // gui trang thai 201 (Created) va du lieu json
-    } catch (error: any){
-
-        console.log("Erorr creating feedRecord: ", error.message);
-        res.status(500).json({errors: error.message});                                // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
-        return;
-    }
-});
-
-//GET FEEDRECORD: DUNG DE GOI PHUONG THUC GET -> LAY THONG TIN CUA FEEDRECORD =====================================================================================================================================================================================================================
-
-router.get("/", async (req: Request, res: Response) => {                                       // get tai duong dan goc theo id
-    try {
-
-        // Lay thong tin cua feedRecord
-        const feedRecord = await service.review();
-        res.status(200).json(feedRecord);                                                          // gui du lieu len voi kieu json
-    } catch (error: any){
-
-        console.log("Error getting feedRecord: ", error.message);
-        res.status(500).json({errors: error.message});                               // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
-        return;
-    }
-});
+@Route("api/v1/feed_records")                                                               // Tat ca cac route deu bat dau bang ap1/v1/feed_records
+@Tags("FeedRecords")                                                                       // Nhom cac API lai nam trong tab FeedRecords
+export class FeedRecordsController extends Controller {                                   // Ke thua tu Controller de co the su dung decorator (tu dong lien ket route -> controller -> swagger.json)
+    private service = new FeedRecordService();                                           // Tao mot instance rieng cho class nay de su dung CRUD cua EnclosureSerive
 
 
-// UPDATE FEEDRECOR: DUNG DE GOI PHUONG THUC UPDATE -> UPDATE THONG TIN CUA FEEDRECORD (CHI CO MANAGER MOI DUOC UPDATE) ========================================================================================================================================================================================================================
+    // API POST
+    @Post()
+    @Security("bearerAuth", [Role.Staff, Role.Manager])                                                                        // XAC THUC TOKEN - staff hay manager deu duoc tao
+    @SuccessResponse(201, "FeedRecord created")                                                                               // In ra trang thai dang xu li
+    public async CreateFeedRecord(@Body() body: any) {
 
-router.put("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {                                           //put tai duong dan goc theo id
-    
-    const dto = plainToInstance(UpdateFeedRecordDto, req.body);                                      // chuyen doi du lieu json (UpdateFeedReocrdDto) thanh instance
-    const errors = await validate(dto);
+        const dto = plainToInstance(CreateFeedRecordDto, body);
+        // Kiem tra type data cua dto
+        const errors = await validate(dto);
 
-    if (errors.length > 0){
-        return res.status(400).json({error: "Invalid data", details: errors});                    // in ra loi 400 (Bad Request) -- du lieu bi sai
+        if (errors.length > 0){
+            throw new Error ("Invalid data to create feed_record" + JSON.stringify(errors))
+        }
+        try {
+
+            // Goi ham create de chen du lieu vao database
+            const feedRecord = await this.service.create(dto)
+
+            // Neu post thanh cong thi tra ve thong diep kem theo ngay khoi tao va ngay update
+            return {
+                message: "Create feedRecord successfully",
+                data: feedRecord,
+
+                // In ra them ngay tao va ngay update
+                feedAt: new Date()
+            }
+        } catch (error: any){
+            throw new Error ("Error creating feedRecord: " + error.message) ;
+        }
     }
 
-    try {
+    // API GET
+    @Get()
+    @Security("bearerAuth", [])
+    @SuccessResponse(200, "FeedRecord retrieved")
+    public async GetFeedRecord(): Promise <any> {
+        try {
+            const animals = await this.service.review();
 
-        // update thong tin
-        const updateFeedRecord = await service.update(req.params.id, dto); // goi phuong thuc update tu FeedRecordService va truyen cho no dto, role
-        
-        // Kiem tra update co thanh cong hay khong
-        if (!updateFeedRecord){
-            return res.status(404).json({error: "FeedRecord not found!"});                   // in ra loi 404 (Not found) neu khong co du lieu
+            // Duyet qua tung feedRecord va tra ve thong tin
+            return animals.map(e => ({
+                ...e,
+            }))
+        } catch (error: any){
+            throw new Error ("Error getting feedRecord: " + error.message)
+        }
+    }
+
+    // API PUT
+    @Put("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "FeedRecord updated")
+    public async PutFeedRecord(@Path() id: string, @Body() body: any) {
+
+        const dto = plainToInstance(UpdateFeedRecordDto, body);
+
+        const errors = await validate(dto);
+
+        if (errors.length > 0){
+            throw new Error ("Invalid data to updating FeedRecord" + JSON.stringify(dto));
         }
 
-        res.json(updateFeedRecord);
-    }catch (error: any){
+        try {
+            const updated = await this.service.update(id, dto);
+            if (!updated){
+                throw new Error ("FeedRecord not found to update!");
+            }
 
-        console.log("Error updating feedRecord: ", error.message)
-        res.status(500).json({error: error.message});                                    // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
-        return;
-    }
-})
+            return {
+                message: "Updated feedRecord successfully",
+                data: updated,
 
-// DELETE FEEDRECORD: DUNG DE GOI PHUONG THUC DELETE ->  XOA MOT BAO CAO (CHI CO MANAGER MOI DUOC XOA) ========================================================================================================================================================================================================================
-
-router.delete("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
-    
-    // Chi co manager moi duoc xoa bao cao
-    try{
-
-        // Delete feedRecord
-        const deleted = await service.delete(req.params.id);
-
-        // Kiem tra delete co thanh cong hay khong
-        if (!deleted){
-            return res.status(404).json({error: "Not found!"});
+                // In ra them ngay update
+                updateAt: new Date()
+            }
+        } catch (error: any){
+            throw new Error("Error updating feedRecord: " + error.message);
         }
+    } 
 
-        res.json({message: "Deleted successfully!"});
-    } catch (error: any){
-
-        console.log("Error deleting feedRecord: ", error.message);
-        res.status(500).json({errors: error.message});
-        return;
+    // API DELETE
+    @Delete("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "FeedRecord deleted")
+    public async DeleteFeedRecord(@Path() id: string): Promise <{message: string}>{
+        try {
+            const deleted = await this.service.delete(id)
+            if (!deleted){
+                throw new Error ("FeedRecord not found to delete!")
+            }
+            return {message: "Delete feedRecord sucessfully"}
+        } catch (error: any){
+            throw new Error("Error deleting feedRecord: " + error.message)
+        }
     }
-})
+}
 
-export default router;
+export default FeedRecordsController;

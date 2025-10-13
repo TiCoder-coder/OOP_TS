@@ -5,6 +5,6 @@ URL: http://localhost:3000/managers/staff1118
   "id": "staff1118",
   "name": "Tonyy",
   "userName": "staff2333",
-  "password": "staff@1234",
-  "role": "Staff"
+  "role": "Staff",
+  "password": "staff@1234"
 }

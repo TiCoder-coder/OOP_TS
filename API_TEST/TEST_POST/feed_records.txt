@@ -1,10 +1,7 @@
-URL: http://localhost:3000/feed_records
-
-
 {
-    "idFeedRecord": "FD010114527",
-    "animalIdFeedRecord": "A010424",
-    "foodId": "FD010115",
-    "quantity": 100,
-    "feedAt": "2023-09-02"
+    "idFeedRecord": "FD01ghj011rty4527",
+    "animalIdFeedRecord": "A01042487",
+    "foodId": "FD0101kjhgfd15",
+    "quantity": 111,
+    "feedAt": "2023-09-03T00:00:00.000Z"
 }

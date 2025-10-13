@@ -51,7 +51,7 @@ CREATE TABLE managers (
     id VARCHAR(100) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     userName VARCHAR(100) UNIQUE NOT NULL,
-    password VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
     role ENUM('Staff', 'Manager') NOT NULL
 );
 

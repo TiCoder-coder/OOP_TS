@@ -2,9 +2,9 @@ URL: http://localhost:3000/enclosures/ENC01019
 
 
 {
-    "idEnclosure": "ENC01019",
-    "nameEnclosure": "Tiger",
-    "areaSize": "200m^3",
+    "idEnclosure": "ENC01010",
+    "nameEnclosure": "Lion Cage",
+    "areaSize": "101m^2",
     "climate": "Tropical",
-    "capacity": 13
+    "capacity": 10
 }

@@ -1,29 +1,26 @@
 // DINH NGHIA HAM DUNG DE TAO UPDATE FEEDRECORD --- KIEM TRA THONG TIN NEU DUNG THI MOI UPDATE
 
-import { IsString, IsNumber, Min, IsNotEmpty, Length } from "class-validator";
+import { IsString, IsNumber, Min, IsNotEmpty, Length, IsOptional } from "class-validator";
 
 export class UpdateFeedRecordDto {
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     idFeedRecord : string;
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     animalIdFeedRecord : string;
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     foodId : string;
 
     @IsNumber()
     @Min(0)
-    @IsNotEmpty()
+    @IsOptional()
     quantity : number;
-
-    @IsNotEmpty()
-    feedAt : Date;
 
 }

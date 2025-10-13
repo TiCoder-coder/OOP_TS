@@ -1,0 +1,1173 @@
+{
+	"openapi": "3.0.0",
+	"components": {
+		"examples": {},
+		"headers": {},
+		"parameters": {},
+		"requestBodies": {},
+		"responses": {},
+		"schemas": {
+			"Role": {
+				"enum": [
+					"Staff",
+					"Manager"
+				],
+				"type": "string"
+			},
+			"CreateManagerDto": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"userName": {
+						"type": "string"
+					},
+					"role": {
+						"$ref": "#/components/schemas/Role"
+					},
+					"password": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"userName",
+					"role",
+					"password"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"updateManagerDto": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"userName": {
+						"type": "string"
+					},
+					"role": {
+						"$ref": "#/components/schemas/Role"
+					},
+					"password": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"userName",
+					"role",
+					"password"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TypeFood": {
+				"enum": [
+					"Meat",
+					"Plant",
+					"Fish",
+					"Insect"
+				],
+				"type": "string"
+			},
+			"CreateFoodDto": {
+				"properties": {
+					"idFood": {
+						"type": "string"
+					},
+					"nameFood": {
+						"type": "string"
+					},
+					"typeFood": {
+						"$ref": "#/components/schemas/TypeFood"
+					},
+					"caloriesPerUnit": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"idFood",
+					"nameFood",
+					"typeFood",
+					"caloriesPerUnit"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateFoodDto": {
+				"properties": {
+					"idFood": {
+						"type": "string"
+					},
+					"nameFood": {
+						"type": "string"
+					},
+					"typeFood": {
+						"$ref": "#/components/schemas/TypeFood"
+					},
+					"caloriesPerUnit": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"idFood",
+					"nameFood",
+					"typeFood",
+					"caloriesPerUnit"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateFeedRecordDto": {
+				"properties": {
+					"idFeedRecord": {
+						"type": "string"
+					},
+					"animalIdFeedRecord": {
+						"type": "string"
+					},
+					"foodId": {
+						"type": "string"
+					},
+					"quantity": {
+						"type": "number",
+						"format": "double"
+					},
+					"feedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"idFeedRecord",
+					"animalIdFeedRecord",
+					"foodId",
+					"quantity",
+					"feedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateFeedRecordDto": {
+				"properties": {
+					"idFeedRecord": {
+						"type": "string"
+					},
+					"animalIdFeedRecord": {
+						"type": "string"
+					},
+					"foodId": {
+						"type": "string"
+					},
+					"quantity": {
+						"type": "number",
+						"format": "double"
+					},
+					"feedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"idFeedRecord",
+					"animalIdFeedRecord",
+					"foodId",
+					"quantity",
+					"feedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Climate": {
+				"enum": [
+					"Tropical",
+					"Desert",
+					"Aquatic",
+					"Temperate"
+				],
+				"type": "string"
+			},
+			"CreateEnclosureDto": {
+				"properties": {
+					"idEnclosure": {
+						"type": "string"
+					},
+					"nameEnclosure": {
+						"type": "string"
+					},
+					"areaSize": {
+						"type": "string"
+					},
+					"climate": {
+						"$ref": "#/components/schemas/Climate"
+					},
+					"capacity": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"idEnclosure",
+					"nameEnclosure",
+					"areaSize",
+					"climate",
+					"capacity"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateEnclosureDto": {
+				"properties": {
+					"idEnclosure": {
+						"type": "string"
+					},
+					"nameEnclosure": {
+						"type": "string"
+					},
+					"areaSize": {
+						"type": "string"
+					},
+					"climate": {
+						"$ref": "#/components/schemas/Climate"
+					},
+					"capacity": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"idEnclosure",
+					"nameEnclosure",
+					"areaSize",
+					"climate",
+					"capacity"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoginDto": {
+				"properties": {
+					"userName": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"userName",
+					"password"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Gender": {
+				"enum": [
+					"Male",
+					"Female"
+				],
+				"type": "string"
+			},
+			"HealthStatus": {
+				"enum": [
+					"Healthy",
+					"Sick",
+					"Quarantined"
+				],
+				"type": "string"
+			},
+			"CreateAnimalDto": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"age": {
+						"type": "number",
+						"format": "double"
+					},
+					"species": {
+						"type": "string"
+					},
+					"gender": {
+						"$ref": "#/components/schemas/Gender"
+					},
+					"weight": {
+						"type": "number",
+						"format": "double"
+					},
+					"healthStatus": {
+						"$ref": "#/components/schemas/HealthStatus"
+					},
+					"enclosureId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"age",
+					"species",
+					"gender",
+					"weight",
+					"healthStatus",
+					"enclosureId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateAnimalDto": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"age": {
+						"type": "number",
+						"format": "double"
+					},
+					"species": {
+						"type": "string"
+					},
+					"gender": {
+						"$ref": "#/components/schemas/Gender"
+					},
+					"weight": {
+						"type": "number",
+						"format": "double"
+					},
+					"healthStatus": {
+						"$ref": "#/components/schemas/HealthStatus"
+					},
+					"enclosureId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"age",
+					"species",
+					"gender",
+					"weight",
+					"healthStatus",
+					"enclosureId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			}
+		},
+		"securitySchemes": {
+			"bearerAuth": {
+				"type": "http",
+				"scheme": "bearer",
+				"bearerFormat": "JWT"
+			}
+		}
+	},
+	"info": {
+		"title": "oop_zoo_management",
+		"version": "1.0.0",
+		"license": {
+			"name": "ISC"
+		},
+		"contact": {}
+	},
+	"paths": {
+		"/api/v1/managers": {
+			"post": {
+				"operationId": "CreateManager",
+				"responses": {
+					"201": {
+						"description": "Manager created",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Managers"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateManagerDto"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetManager",
+				"responses": {
+					"200": {
+						"description": "Manager retrieved",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Managers"
+				],
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/api/v1/managers/{id}": {
+			"put": {
+				"operationId": "PutFood",
+				"responses": {
+					"200": {
+						"description": "Manager updated",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Managers"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/updateManagerDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteManager",
+				"responses": {
+					"200": {
+						"description": "Manager deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Managers"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/v1/foods": {
+			"post": {
+				"operationId": "CreateFood",
+				"responses": {
+					"201": {
+						"description": "Food created",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Foods"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateFoodDto"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetFood",
+				"responses": {
+					"200": {
+						"description": "Food retrieved",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Foods"
+				],
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/api/v1/foods/{id}": {
+			"put": {
+				"operationId": "PutFood",
+				"responses": {
+					"200": {
+						"description": "Food updated",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Foods"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateFoodDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteFood",
+				"responses": {
+					"200": {
+						"description": "Food deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Foods"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/v1/feed_records": {
+			"post": {
+				"operationId": "CreateFeedRecord",
+				"responses": {
+					"201": {
+						"description": "FeedRecord created",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"FeedRecords"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Staff",
+							"Manager"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateFeedRecordDto"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetFeedRecord",
+				"responses": {
+					"200": {
+						"description": "FeedRecord retrieved",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"FeedRecords"
+				],
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/api/v1/feed_records/{id}": {
+			"put": {
+				"operationId": "PutFeedRecord",
+				"responses": {
+					"200": {
+						"description": "FeedRecord updated",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"FeedRecords"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateFeedRecordDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteFeedRecord",
+				"responses": {
+					"200": {
+						"description": "FeedRecord deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"FeedRecords"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/v1/enclosures": {
+			"post": {
+				"operationId": "PostEnclosure",
+				"responses": {
+					"201": {
+						"description": "Enclosure created",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Enclosures"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateEnclosureDto"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetEnclosure",
+				"responses": {
+					"200": {
+						"description": "Enclosure retrieved",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Enclosures"
+				],
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/api/v1/enclosures/{id}": {
+			"put": {
+				"operationId": "PutEnclosure",
+				"responses": {
+					"200": {
+						"description": "Enclosure updated",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Enclosures"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateEnclosureDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteEnclosure",
+				"responses": {
+					"200": {
+						"description": "Enclosure deteted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Enclosures"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/api/v1/auth/login": {
+			"post": {
+				"operationId": "Login",
+				"responses": {
+					"200": {
+						"description": "Login",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"user": {},
+										"token": {},
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"user",
+										"token",
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Auth"
+				],
+				"security": [],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/LoginDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/animals": {
+			"post": {
+				"operationId": "PostAnimals",
+				"responses": {
+					"201": {
+						"description": "Animal created",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Animals"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateAnimalDto"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetAnimals",
+				"responses": {
+					"200": {
+						"description": "Get retrieved",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Animals"
+				],
+				"security": [
+					{
+						"bearerAuth": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/api/v1/animals/{id}": {
+			"put": {
+				"operationId": "PutAnimals",
+				"responses": {
+					"200": {
+						"description": "Animals updated",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Animals"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateAnimalDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteAnimal",
+				"responses": {
+					"200": {
+						"description": "Aniamal deleted",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Animals"
+				],
+				"security": [
+					{
+						"bearerAuth": [
+							"Manager"
+						]
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		}
+	},
+	"servers": [
+		{
+			"url": "/"
+		}
+	]
+}

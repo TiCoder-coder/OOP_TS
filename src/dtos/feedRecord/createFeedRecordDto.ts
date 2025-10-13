@@ -23,7 +23,4 @@ export class CreateFeedRecordDto {
     @IsNotEmpty()
     quantity : number;
 
-    @IsNotEmpty()
-    feedAt : Date;
-
 }

@@ -7,7 +7,7 @@ export class CreateAnimalDto {
     @IsString()
     @Length(3, 100)
     @IsNotEmpty()
-    id !: string;
+    id : string;
 
     @IsString()
     @Length(3, 100)
@@ -41,11 +41,5 @@ export class CreateAnimalDto {
     @Length(3, 100)
     @IsNotEmpty()
     enclosureId : string;
-
-    @IsNotEmpty()
-    createAt : Date;
-
-    @IsNotEmpty()
-    updateAt : Date;
 
 }

@@ -1,1 +1,1 @@
-URL: http://localhost:3000/enclosures/ENC01010
+Chi can nhap id va test 

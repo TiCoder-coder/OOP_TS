@@ -2,9 +2,11 @@
 
 Mô tả chung về hệ thống: Mini-project này thì em sử dụng 
 express, ngôn ngữ chính là TypeScript, SQL thì em sử dụng
-MySQL, và em viết API với test dữ liệu bằng Postman. Mini-project này em dùng chủ yếu để check kiến thức về OOP TypeScript và call API nên em không viết Front-end.
+MySQL, và em viết API swagger với test dữ liệu bằng http . Mini-project này em dùng chủ yếu để check kiến thức về OOP TypeScript và call API nên em không viết Front-end.
 
 Đặc tả sơ về các thư mục và các tầng trong hệ thống:
+
+- File scripts/hashExistingPassword.ts: dùng để hash mật khẩu trước khi lưu vào database --- Nếu lỡ lưu vào database ròi thì update lại.
 
 - Mini-project em chia làm 4 lần chính:
 
@@ -18,6 +20,8 @@ MySQL, và em viết API với test dữ liệu bằng Postman. Mini-project nà
     . Tầng middleware: chứa file auth.ts dùng để kiểm tra role và token có khớp không.
 
 - Ngoài ra nó có các file:
+    . Folder src/routes dùng để lưu trữ các file dịch của swagger.
+
     . config/dataBase.ts: dùng để kết nối với SQL SERVER.
     
     . enums/enums.ts: chứa các enum của hệ thống.
@@ -26,8 +30,8 @@ MySQL, và em viết API với test dữ liệu bằng Postman. Mini-project nà
 	    Ngoài ra index.ts còn chứa hàm dùng để login (đăng nhập tài khoản manager và staff để lấy 	token tạo ra các lớp như enclosures, animals, ...).
     
     . File .env em chứa một SECRET_KEY đã mã hoá, và chưá các tài khoản mặc định cho manager 	và staff.
-
-- Và em cũng có viết một tập dữ liệu dạng JSON và các URL dùng để test trên postman.
+    
+- Và em cũng có viết một tập dữ liệu dạng JSON ở folder API_TEST anh chị có thể test lại xem có đúng không.
 
 * Trong hệ thống này có các lớp:
     - animals: động vật.

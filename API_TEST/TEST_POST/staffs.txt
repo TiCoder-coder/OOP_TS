@@ -1,7 +1,5 @@
 ------------- MANAGER KHOI TAO BEN DAU -----------------
 
-URL: http://localhost:3000/login
-
 {
     "userName": "staff",
     "password": "staff@123"
@@ -9,9 +7,6 @@ URL: http://localhost:3000/login
 
 
 ------------- MANAGER DUOC THEM VAO SAU ----------------
-
-URL: http://localhost:3000/managers
-
 
 {
     "id": "staff1118",

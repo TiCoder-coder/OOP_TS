@@ -1,6 +1,3 @@
-URL: http://localhost:3000/foods
-
-
 {
     "idFood": "FD01011578",
     "nameFood": "Beaf",

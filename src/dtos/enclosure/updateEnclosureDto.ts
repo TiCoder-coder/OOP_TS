@@ -1,30 +1,30 @@
 // DINH NGHIA HAM DUNG DE TAO UPDATE THONG TIN ENCLOSURE --- KIEM TRA THONG TIN NEU DUNG THI MOI UPDATE
 
 import { Climate } from '../../enums/enums';
-import { IsString, IsEnum, IsNumber, Min, IsNotEmpty,Length } from "class-validator";
+import { IsString, IsEnum, IsNumber, Min, IsNotEmpty,Length,IsOptional } from "class-validator";
 
 export class UpdateEnclosureDto {
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     idEnclosure : string;
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     nameEnclosure : string;
 
     @IsString()
     @Length(3, 50)
-    @IsNotEmpty()
+    @IsOptional()
     areaSize : string;
 
     @IsEnum(Climate)
-    @IsNotEmpty()
+    @IsOptional()
     climate : Climate;
 
     @IsNumber() 
-    @IsNotEmpty()
+    @IsOptional()
     @Min(0)
     capacity : number;
 

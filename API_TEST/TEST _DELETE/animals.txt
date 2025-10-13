@@ -1,1 +1,1 @@
-URL: http://localhost:3000/animals/A010424
+Chi can nhap id va test 

@@ -1,68 +1,74 @@
-const express = require("express");
-import { Request, Response, NextFunction} from "express";                                     // Router: dung de dinh nghia duong dan cho ung dung, Request: yeu cau http, Response: dai hien cho phan hoi
+// HAM DUNG DE KHOI DONG SEVER VA CAC PHUONG THUC
 
-import enclosureRouter from "../src/controllers/enclosureController"
-import animalRouter from "../src/controllers/animalController"
-import foodRouter from "../src/controllers/foodController"
-import feedRecordRouter from "../src/controllers/feedRecordController"
-import managerRouter from "../src/controllers/managerController"
-
-import bcrypt from "bcryptjs"
-import jwt from "jsonwebtoken"
-import { error } from "console";
-import 'dotenv/config'
+import express, { Request, Response, NextFunction } from "express";                                    // Router: dung de dinh nghia duong dan cho ung dung, Request: yeu cau http, Response: dai hien cho phan hoi
+import cors from "cors";
+import helmet from "helmet"
+import morgan from "morgan"
 import { ManagerService } from "./services/managerService";
 import { CreateManagerDto } from "./dtos/manager/createManagerDto";
 import { Role } from "./enums/enums";
+import { RegisterRoutes } from "./routes/routes";
+// Tich hop Swagger --- DE CHO OTHER KHONG CAN SU DUNG POSTMAN DE TEST API MA CHI CAN TRUY CAP DUONG DAN
+import swaggerUi from 'swagger-ui-express';
+import * as path from 'path';                                                               // Dung de load file YAML
+import * as fs from "fs";                                                                   // Dung de doc file
+import "dotenv/config";
+import { authMiddleware } from "./middleware/auth";
+import "./config/dataBase";
+import 'reflect-metadata';
+import './controllers/authController';
+import './controllers/animalController';
+import './controllers/enclosureController';
+import './controllers/feedRecordController';
+import './controllers/foodController';
+import './controllers/managerController';
 
+// LAY CAC THONG TIN VE PORT VA SECERT KEY
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SECRET_KEY = process.env.SECRET_KEY || 'fallback_secret_key';
 
 
-app.use(express.json());                                                                   // parse JSON body
 
-app.use('/enclosures', enclosureRouter);                                                 // gan router cho enclosure, de goi API trong postman
-app.use('/animals', animalRouter);                                                      // Gan router cho animal, de goi API trong postman
-app.use('/foods', foodRouter);                                                         // Gam router cho food, de goi API trong postman
-app.use('/feed_records', feedRecordRouter);                                           // Gan router cho feedRecord, de goi API trong postman
-app.use('/managers', managerRouter);                                                 // Gan router cho manager, de goi API trong postman
+app.use(helmet());                                                                   // Bao ve http
+app.use(cors());                                                                    // Cho phep frontend truy cap API
+app.use(express.json());                                                           // Parse JSON body
+app.use(morgan("dev"));
 
-// LOGIN 
-app.post('/login', async (req: Request, res: Response) => {
-    const { userName, password } = req.body;
-    if (!userName || !password) {
-        return res.status(400).json({ error: "Username and password required!" });
-    }
-    try {
-        const managerService = new ManagerService();
-        const payload = await managerService.authenticate(userName, password);
-        if (!payload) {
-            return res.status(401).json({ error: "Invalid credentials!" });
-        }
-        const token = jwt.sign(payload, SECRET_KEY, { expiresIn: '1h' });
-        return res.json({ token, user: payload });
-    } catch (error: any) {
-        console.log("Login error: ", error.message, error.stack);
-        res.status(500).json({ error: "Authentication failed!" });
-    }
+RegisterRoutes(app);
+
+
+// Test route
+app.get('/', (req: Request, res: Response) => {
+    res.send('Sever running! Swagger at /api-docs');
 });
+
+// SET UP SWAGGER
+if (process.env.NODE_ENV !== "production") {
+    const swaggerPath = path.resolve(__dirname, "routes/swagger.json");
+    const swaggerDocument = JSON.parse(fs.readFileSync(swaggerPath, 'utf8'));
+    app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+    console.log("Swagger Doc available at: http://localhost:" + PORT + "/api-docs");
+}
+
+
 
 
 // XAC DINH DANG NHAP LA CUA MANAGER HAY STAFF
 async function initDefaultManagers() {
     try {
+
+        if (!process.env.DEFAULT_MANAGER_ID) { throw new Error('Missing .env keys')};
         // Manager default
         const managerService = new ManagerService()
         const managerUsername = process.env.DEFAULT_MANAGER_USERNAME || 'manager1';
         let existingManager = await managerService.getUserName(managerUsername);
         if (!existingManager) {
             const dto: CreateManagerDto = {
-                id: process.env.DEFAULT_MANAGER_ID || 'mana1',
-                name: process.env.DEFAULT_STAFF_NAME || 'Default Manager',
-                userName: managerUsername,
-                password: process.env.DEFAULT_MANAGER_PASSWORD || 'manager@123',
-                role: (process.env.DEFAULT_MANAGER_ROLE as Role) || Role.Manager
+                id: String(process.env.DEFAULT_MANAGER_ID),
+                name: String(process.env.DEFAULT_MANAGER_NAME),
+                userName: String(process.env.DEFAULT_MANAGER_USERNAME),
+                password: String(process.env.DEFAULT_MANAGER_PASSWORD),
+                role: (process.env.DEFAULT_MANAGER_ROLE as Role)
             };
             await managerService.create(dto);
             console.log(`Default manager '${managerUsername}' created.`);
@@ -74,28 +80,32 @@ async function initDefaultManagers() {
 
         if (!existingStaff) {
             const dto: CreateManagerDto = {
-                id: process.env.DEFAULT_STAFF_ID || 'staff1',
-                name: process.env.DEFAULT_STAFF_NAME || 'Default Staff',
-                userName: staffUsername,
-                password: process.env.DEFAULT_STAFF_PASSWORD || 'staff@123',
-                role: (process.env.DEFAULT_STAFF_ROLE as Role) || Role.Staff
+                id: String(process.env.DEFAULT_STAFF_ID),
+                name: String(process.env.DEFAULT_STAFF_NAME),
+                userName: String(process.env.DEFAULT_STAFF_USERNAME),
+                password: String(process.env.DEFAULT_STAFF_PASSWORD),
+                role: (process.env.DEFAULT_STAFF_ROLE as Role)
             };
             await managerService.create(dto);
             console.log(`Default staff '${staffUsername}' created.`);
         }
     } catch (error: any) {
         console.error("Error initializing default managers:", error.message, error.stack);
+        return;
     }
 }
 
 
 app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
     console.error(err.stack);
-    res.status(500).json({error: "Something went wrong!"});
+    if (!res.headersSent){
+        res.status(500).json({error: "Something went wrong!"});
+    }
+    next();
 })
 
 
 app.listen(PORT, async () => {                                                        // Khoi dong sever
     console.log(`Zoo Management API running at ${PORT}`);
-    await initDefaultManagers(); // Goi ham initDefaultManager de xac dinh staff hay manager
+    await initDefaultManagers();                                                     // Goi ham initDefaultManager de xac dinh staff hay manager
 });

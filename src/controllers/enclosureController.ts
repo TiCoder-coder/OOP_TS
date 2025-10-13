@@ -1,113 +1,121 @@
-import { Router, Request, Response} from "express";                                          // Router: dung de dinh nghia duong dan cho ung dung, Request: yeu cau http, Response: dai hien cho phan hoi
-import { plainToInstance } from "class-transformer";                                        // dung de chuyen mot object thong thuong trong DTO thanh instance
-import  {validate} from "class-validator";                                                 // dung de kiem tra tinh hop le cua du lieu trong DTO
+import {validate} from "class-validator";                                                      // dung de kiem tra tinh hop le cua du lieu trong DTO
 import {CreateEnclosureDto} from "../dtos/enclosure/createEnclosureDto";
 import {UpdateEnclosureDto} from "../dtos/enclosure/updateEnclosureDto";
 import {EnclosureService} from "../services/enclosureService";
-import { authMiddleware } from "../middleware/auth";
+import {Post, Controller, Route, Security, SuccessResponse, Get, Put, Path, Delete, Tags, Body} from "tsoa"
+// Controller: dinh nghia mot lop la controller, Route: nhom cac duong dan thanh duong dan chinh, Tag: nhom cac API trong swagger
+//  Path: lay tham so URL, Body: lay du lieu body
 import { Role } from "../enums/enums";
-
-const router = Router();                                                                 // Dung de su dung GET, POST, ... de call API
-const service = new EnclosureService();                                                 // Dung de su dung INSERT, SELECT, ... de call SQL
+import { plainToInstance } from "class-transformer";
 
 
-// ---------------------------------------- CAC CRUD SE KET HOP VOI authMiddleware DE KIEM TRA TOKEN VA TOLE CO DUNG KHONG  ----------------------------------------
+@Route("api/v1/enclosures")                                                               // Tat ca cac route deu bat dau bang ap1/v1/enclosures
+@Tags("Enclosures")                                                                      // Nhom cac API lai nam trong tab Enclosures
+export class EnclosureController extends Controller {                                   // Ke thua tu Controller de co the su dung decorator (tu dong lien ket route -> controller -> swagger.json)
+    private service = new EnclosureService();                                          // Tao mot instance rieng cho class nay de su dung CRUD cua EnclosureSerive
 
 
+    // API POST
+    @Post()
+    @Security("bearerAuth", [Role.Manager])                                                                                         // XAC THUC TOKEN
+    @SuccessResponse(201, "Enclosure created")                                                                                     // In ra trang thai dang xu li
+    public async PostEnclosure(@Body() body: any) {
 
-//CREATE NEW ENCLOSURE: DUNG DE GOI PHUONG THUC POST -> TAO RA MOT ENCLOSURE MOI (CHI CO MANAGER MOI DUOC TAO)==================================================================================================================================================================================================================
+        const dto = plainToInstance(CreateEnclosureDto, body);
+        // Kiem tra type data cua dto
+        const errors = await validate(dto);
 
-router.post("/", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {           
-    
-    // Kiem tra object rong va khong ton tai// post tai duong dan goc 
-    if (!req.body || Object.keys(req.body).length === 0) {
-        return res.status(400).json({ errors: "Request body is empty or missing!" });
+        if (errors.length > 0){
+            throw new Error(`Invalid data: ` + JSON.stringify(errors));
+        }
+        try {
+
+            // Goi ham create de chen du lieu vao database
+            const enclosure = await this.service.create(dto);
+
+            // Neu post thanh cong thi tra ve thong diep kem theo ngay khoi tao va ngay update
+            return {
+                message: "Created enclosure successfully!",
+                data: enclosure,
+
+                // In ra them ngay tao va ngay update
+                createAt: new Date(),
+                updateAt: new Date()
+            };
+        } catch (error: any){
+            throw new Error("Error creating enclosure: " + error.message);
+        }
     }
-    console.log("Received body: ", req.body);
 
-    const dto = plainToInstance(CreateEnclosureDto, req.body);                           // chuyen doi du lieu json (createEnclosureDto) thanh instance
-    const errors = await validate(dto); 
-                                                   // kiem tra tinh hop le cua dto
-    if (errors.length > 0) {
-        return res.status(400).json({errors: "Invalid data", details: errors});      // in ra loi 400 (Bad Request) -- du lieu bi sai
+
+    // API GET
+    @Get()
+    @Security("bearerAuth", [])
+    @SuccessResponse(200, "Enclosure retrieved")
+    public async GetEnclosure(): Promise<any> {
+        try {
+            const enclosures = await this.service.review();
+
+            // Duyet qua tung enclosure va tra ve thong tin kem theo ngay tao va ngay update
+            return enclosures.map(e => ({
+                ...e,
+
+            }));
+        } catch (error: any){
+            throw new Error("Error getting enclosures: " + error.message);
+        }
     }
 
-    try {
+    // API PUT 
+    @Put("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "Enclosure updated")
+    public async PutEnclosure(@Path() id: string, @Body() body: any) {
+        const dto = plainToInstance(UpdateEnclosureDto, body);
 
-        const enclosure = await service.create(dto);
-        res.status(201).json(enclosure);                                        // gui trang thai 201 (Created) va du lieu json
-    } catch (error: any){
+        const errors = await validate(dto);
 
-        console.log("Error creating enclosures: ", error.message);
-        res.status(500).json({errors: error.message});                       // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
-        return;
-    }
-});
-
-//GET ENCLOSURE: DUNG DE GOI PHUONG THUC GET -> LAY THONG TIN CUA ENCLOSURE  =====================================================================================================================================================================================================================
-
-router.get("/", async (req: Request, res: Response) => {                                               // get tai duong dan goc theo id
-    
-    try {
-        
-        const enclosures = await service.review();
-        res.status(200).json(enclosures);                                                          // gui du lieu len voi kieu json
-    } catch (error: any){
-        
-        console.log("Error getting enclosures: ", error.message);
-        res.status(500).json({errors: error.message});                                         // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
-        return;
-    }
-});
-
-
-// UPDATE ENCLOSURE: DUNG DE GOI PHUONG THUC UPDATE -> UPDATE MOT ENCLOSURE ( CHI CO MANAGER MOI DUOC UPDATE) ========================================================================================================================================================================================================================
-
-router.put("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {                   //put tai duong dan goc theo id
-    
-    const dto = plainToInstance(UpdateEnclosureDto, req.body);                                              // chuyen doi du lieu json (UpdateEnclosureDto) thanh instance
-    const errors = await validate(dto);
-    
-    if (errors.length > 0){
-        return res.status(400).json({error: "Invalid data", details: errors});                          // in ra loi 400 (Bad Request) -- du lieu bi sai
-    }
-    
-    try {
-
-        const updateEnclosure = await service.update(req.params.id, dto);
-
-        // Kiem tra update co thanh cong khong. Neu thanh cong thi in ra du lieu json  >< Thong bao loi
-        if (!updateEnclosure){
-            return res.status(404).json({error: "Enclosure not found!"});                        // in ra loi 404 (Not found) neu khong co du lieu
+        if (errors.length > 0){
+            throw Error("Invalid data: " + JSON.stringify(dto));
         }
 
-        res.json(updateEnclosure);
-    }catch (error: any){
+        try {
+            const updated = await this.service.update(id, dto);
+            if (!updated) {
+                throw new Error ("Enclosure not found to update!");
 
-        console.log("Error update enclosures: ", error.message);
-        res.status(500).json({error: error.message});                                      // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
-        return;
-    }
-})
+            }
+            return {
+                message: "Updated enclosure successfully",
+                data: updated,
 
-// DELETE ENCLOSURE: DUNG DE GOI PHUONG THUC DELETE ->  XOA MOT ENCLOSURE (CHI CO MANAGER MOI DUOC XOA )========================================================================================================================================================================================================================
+                // In ra them ngay update
+                updateAt: new Date(),
+            };
 
-router.delete("/:id", authMiddleware([Role.Manager]), async(req: Request, res: Response) => {
-
-    try{
-
-        const deleted = await service.delete(req.params.id);
-        
-        // Kiem tra coa xoa thanh cong khong 
-        if (!deleted){
-            return res.status(404).json({error: "Not found!"});
+        } catch (error: any){
+            throw new Error ("Error updating enclosure: " + error.message);
         }
-        res.json({message: "Deleted successfully!"});
-    } catch (error: any){
-        console.log("Error delete enclosures: ", error.message);
-        res.status(500).json({errors: error.message});
-        return;
     }
-})
 
-export default router;
+
+    // API DELETE
+    @Delete("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "Enclosure deteted")
+    public async DeleteEnclosure(@Path() id: string): Promise <{ message: string }> {
+        try {
+            const deleted = await this.service.delete(id);
+
+            if (!deleted) {
+                throw new Error ("Enclosure not found to delete!");
+            }
+
+            return {message: "Delete enclosure successfully"};
+        } catch (error: any){
+            throw new Error ("Error deleting enclosure: " + error.message);
+        }
+    }
+}
+
+export default EnclosureController;

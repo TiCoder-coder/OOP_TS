@@ -5,6 +5,6 @@ URL: http://localhost:3000/managers/mana4
   "id": "mana4",
   "name": "Tonee",
   "userName": "manager4",
-  "password": "manager@1234",
-  "role": "Manager"
+  "role": "Manager",
+  "password": "manager@1234"
 }

@@ -1,116 +1,121 @@
-import {Router, Request, Response} from "express"
-import { plainToInstance } from "class-transformer"
+// TANG CONTROLLER CHO animals CHUA CAC API POST, GET, PUT, DELETE DE TAO, THEM, XEM, XOA MOT animal (POST, PUT, DELETE CHI CO MANAGER MOI DUOC SU DUNG)
+
+
 import {validate} from "class-validator"
 import { CreateAnimalDto } from "../dtos/animal/createAnimalDto"
 import { UpdateAnimalDto } from "../dtos/animal/updateAnimalDto"
-import { animalService } from "../services/animalService"
-import { authMiddleware } from "../middleware/auth"
-import { Role } from "../enums/enums"
+import { AnimalService } from "../services/animalService"
+import {Controller, Get, Post, Put, Delete, Route, Body, Path, SuccessResponse, Tags, Security} from "tsoa";
+// Controller: dinh nghia mot lop la controller, Route: nhom cac duong dan thanh duong dan chinh, Tag: nhom cac API trong swagger
+//  Path: lay tham so URL, Body: lay du lieu body
+import { Role } from "../enums/enums";
+import { plainToInstance } from "class-transformer";
 
-const router = Router();                                                                            // Dung de su dung GET, POST, ... de call API
-const service = new animalService()                                                                 // Dung de su dung INSERT, SELECT, ... de call SQL
+@Route("api/v1/animals")                                                  // Tat ca cac route deu bat dau bang ap1/v1/animals
+@Tags("Animals")                                                         // Nhom cac API lai nam trong tab Animals
+export class AnimalsController extends Controller {                     // Ke thua tu Controller de co the su dung decorator (tu dong lien ket route -> controller -> swagger.json)
+    private service = new AnimalService()                              // Tao mot instance rieng cho class nay de su dung CRUD cua animalService
 
 
-// ---------------------------------------- CAC CRUD SE KET HOP VOI authMiddleware DE KIEM TRA TOKEN VA TOLE CO DUNG KHONG  ----------------------------------------
+    // API POST
+    @Post()
+    @Security("bearerAuth", [Role.Manager])                                                             // XAC THUC TOKEN --- chi co manager moi duoc su dung
+    @SuccessResponse(201, "Animal created")                                                            // In ra trang thai dang xu li
+    public async PostAnimals(@Body() body: any) {
+        const dto = plainToInstance(CreateAnimalDto, body);
+        // Kiem tra type data cua dto
+        const errors = await validate(dto);
 
+        if (errors.length > 0){
+            throw new Error ("Invalid data: " + JSON.stringify(errors));
+        }
+        try {
 
-// CREATE ANIMAL: DUNG DE GOI PHUONG THUC POST -> TAO RA MOT ANIMAL (CHI CO MANAGER MOI DUOC TAO) ======================================================================================================================================================
+            // Goi ham create de chen du lieu vao database
+            const animals = await this.service.create(dto);
 
-// Dinh nghia post tai duong dan goc("/")
-router.post("/", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
-    
-    // Kiem tra req co rong va ton tai khong
-    if (!req.body || Object.keys(req.body).length === 0) {
-        return res.status(400).json({ errors: "Request body is empty or missing!" });
+            // Neu post thanh cong thi tra ve thong diep kem theo ngay khoi tao va ngay update
+            return {
+                message: "Created animal successfully!",
+                data: animals,
+
+                // In ra them ngay tao va ngay update
+                createAt: new Date(),
+                updateAt: new Date()
+            }
+        } catch (error: any){
+            throw new Error("Error creating animal: " + error.message);
+        }
     }
 
-    console.log("Received body: ", req.body);
+    // API GET
+    @Get()
+    @Security("bearerAuth", [])
+    @SuccessResponse(200, "Get retrieved")
+    public async GetAnimals(): Promise <any> {
+        try {
+            const animals = await this.service.review();
 
-    const dto = plainToInstance(CreateAnimalDto, req.body);                                         // Chuyen doi JSON thanh obj => giup anh xa vao class
-    const errors = await validate(dto);                                                             // Kiem tra neu co loi
-    
-    if (errors.length > 0){
-        return res.status(400).json({errors: "Invalid data", details: errors});
+            // Duyet qua tung animal va tra ve thong tin
+            return animals.map(e => ({
+                ...e,                                                                    // Copy thong tin de in ra
+            }));
+        } catch(error: any) {
+            throw new Error ("Error getting animals: " + error.message)
+        }
     }
-    try {
 
+    // API PUT 
+    @Put("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "Animals updated")
+    public async PutAnimals(@Path() id: string, @Body() body: any) {
+        const dto = plainToInstance(UpdateAnimalDto, body);
+        const errors = await validate(dto);
 
-        const animal = await service.create(dto);
-        res.status(201).json(animal);                                                               // gui trang thai 201 (Created) va du lieu json
-    } catch (error: any){
-        console.log("Error creating animal: ", error.message);
-        res.status(500).json({errors: error.message});                                              // tra ve loi 500 (Internal Server Error) cung thong diep loi error message
-        return;
-    }
-});
-
-// GET ANIMAL: DUNG DE GOI PHUONG THUC GET -> LAY THONG TIN CUA ANIMAL ======================================================================================================================================================
-
-router.get("/", async(req: Request, res: Response) => {
-    try {
-
-        // Lay thong tin animal
-        const animal = await service.review();
-        res.status(200).json(animal);
-
-    } catch (error: any){
-
-        console.log("Error getting animal: ", error.message);
-        res.status(500).json({errors: error.message});
-        return;
-    }
-})
-
-// UPDATE ANIMAL: DUNG DE GOI PHUONG THUC UPDATE -> UPDATE THONG TIN CUA ANIMAL (CHI CO MANAGER MOI CO THE UPDATE) ======================================================================================================================================================
-
-router.put("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
-
-    const dto = plainToInstance(UpdateAnimalDto, req.body);
-    const errors = await validate(dto);
-
-    if (errors.length > 0){
-        res.status(400).json({errors: "Invalid data", details: errors});
-    }
-    try {
-
-        // Kiem tra update
-        const updateAnimal = await service.update(req.params.id, dto);
-
-        // Neu update khong thanh cong thi bao loi
-        if (!updateAnimal){
-            return res.status(404).json({error: "Animal not found!"});
+        if (errors.length > 0){
+            throw new Error ("Invalid data for updating: " + JSON.stringify(errors));
         }
 
-        res.json(updateAnimal);
-    } catch (error: any){
+        try{
 
-        console.log("Error updating animals: ", error.message);
-        res.status(500).json({errors: error.message});
-        return;
-    }
-})
+            // Update thong tin cho animal
+            const updated = await this.service.update(id, dto);
+            if (!updated){
+                throw new Error("Animal can not found to update!");
+            }
 
-// DELETE ANIMAL: DUNG DE GOI PHUONG THUC DELETE -> XOA MOT ANIMAL (CHI CO MANAGER MOI DUOC XOA)======================================================================================================================================================
+            // Tra ve update thanh cong va in ra thong tin update
+            return {
+                message: "Updated animal successfully",
+                data: updated,
 
-router.delete("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
-
-    try{
-
-        // Xoa animal
-        const deleteAnimal = await service.delete(req.params.id);
-
-        // Neu xoa khong thanh cong thi thong bao loi
-        if (!deleteAnimal){
-            return res.status(404).json({error: "Not found!"});
+                // In ra them ngay update
+                updateAt: new Date()
+            }
+        } catch (error: any){
+            throw new Error("Error updating animal: " + error.message);
         }
-
-        res.json({message: "Delete successfully!"});
-    } catch (error: any){
-
-        console.log("Error deteting animal: ", error.message);
-        res.status(500).json({errors: error.message});
-        return;
     }
-})
 
-export default router;
+    // API DELETE
+    @Delete("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "Aniamal deleted")
+    public async DeleteAnimal(@Path() id: string): Promise <{message: string}> {
+        try {
+
+            // Delete animal
+            const deleted = await this.service.delete(id);
+
+            if (!deleted){
+                throw new Error ("Animal not found to delete!")
+            }
+            return {message: "Delete animal successfully"}
+        } catch (error: any){
+            throw new Error("Error deleting animal: " + error.message)
+        }
+    }
+}
+
+export default AnimalsController;

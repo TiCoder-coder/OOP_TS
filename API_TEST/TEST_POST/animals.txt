@@ -1,6 +1,3 @@
-URL: http://localhost:3000/animals
-
-
 {
   "id": "A01042487",
   "name": "Tiger",

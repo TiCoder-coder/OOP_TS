@@ -1,28 +1,28 @@
 // DINH NGHIA HAM DUNG DE TAO UPDATE FOOD --- KIEM TRA THONG TIN NEU DUNG THI MOI UPDATE
 
 import { TypeFood } from "../../enums/enums";
-import { IsString, IsEnum, IsNumber, Min, Max, IsNotEmpty, Length } from "class-validator";
+import { IsString, IsEnum, IsNumber, Min, Max, IsNotEmpty, Length, IsOptional } from "class-validator";
 
 export class UpdateFoodDto {
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     idFood : string;
 
     @IsString()
-    @IsNotEmpty()
+    @IsOptional()
     @Length(3, 100)
     nameFood : string;
 
     @IsEnum(TypeFood)
-    @IsNotEmpty()
+    @IsOptional()
     typeFood : TypeFood;
 
     @IsNumber()
     @Min(0)
     @Max(300)
-    @IsNotEmpty()
+    @IsOptional()
     caloriesPerUnit : number;
 
 }

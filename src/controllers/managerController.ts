@@ -1,112 +1,98 @@
-import { Router, Request, Response} from "express";
-import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 import { CreateManagerDto } from "../dtos/manager/createManagerDto";
 import { updateManagerDto} from "../dtos/manager/updateManagerDto";
 import { ManagerService } from "../services/managerService";
-import { authMiddleware } from "../middleware/auth";
+import {Controller, Tags, Post, Get, Put, Delete, Path, Body, SuccessResponse, Route, Security} from "tsoa";
 import { Role } from "../enums/enums";
+import { plainToInstance } from "class-transformer";
 
-const router = Router();
-const service = new ManagerService();
+@Route("api/v1/managers")
+@Tags("Managers")
+export class ManagerController extends Controller {
+    private service = new ManagerService();
 
 
-// ---------------------------------------- CAC CRUD SE KET HOP VOI authMiddleware DE KIEM TRA TOKEN VA TOLE CO DUNG KHONG  ----------------------------------------
+    @Post()
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(201, "Manager created")
+    public async CreateManager(@Body() body: any) {
 
-
-// CREATE NEW MANAGER: DUNG DE GOI PHUONG THUC POST ->  TAO RA MOT MANAGER (CHI CO MANAGER MOI DUOC TAO)=================================================================================================================================================================
-
-router.post("/", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
-
-    if (!req.body || Object.keys(req.body).length === 0) {
-        return res.status(400).json({ errors: "Request body is empty or missing" });
-    }
-    console.log("Received body: ", req.body);
-
-    const dto = plainToInstance(CreateManagerDto, req.body);
-    const errors = await validate(dto);
-
-    if (errors.length > 0) {
-        return res.status(400).json({ errors: "Invalid data", details: errors });
-    }
-
-    try {
-
-        const manager = await service.create(dto);
-
-        res.status(201).json(manager);
-    } catch (error: any) {
-
-        console.log("Error creating manager: ", error.message);
-        res.status(500).json({ errors: error.message });
-        return;
-    }
-    return dto;
-});
-
-// GET MANAGER: DUNG DE GOI PHUONG THUC GET ->  LAY THONG TIN CUA MANAGER=====================================================================================================================================================================
-
-router.get("/", async (req: Request, res: Response) => {
-    try {
-
-        const managers = await service.review();
-        res.status(200).json(managers);
-    } catch (error: any) {
-
-        console.log("Error getting manager: ", error.message);
-        res.status(500).json({ errors: error.message });
-        return;
-    }
-});
-
-// UPDATE MANAGER: DUNG DE GOI PHUONG THUC PUT ->  UPDATE THONG TIN CUA MANAGER (CHI CO MANAGER MOI DUOC UPDATE)======================================================================================================================================================================
-
-router.put("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
-    const dto = plainToInstance(updateManagerDto, req.body);
-    const errors = await validate(dto);
-
-    if (errors.length > 0) {
-        return res.status(400).json({ errors: "Invalid data", details: errors });
-    }
-
-    try {
-
-        // Update manager
-        const updateManager = await service.update(req.params.id, dto);
-
-        // Kiem tra update manager co thanh cong khong
-        if (!updateManager) {
-            return res.status(404).json({ error: "Manager not found!" });
+        const dto = plainToInstance(CreateManagerDto, body);
+        const errors = await validate(dto);
+        if (errors.length > 0){
+            throw new Error ("Invalid data to create manager" + JSON.stringify(errors))
         }
-        res.json(updateManager);
-    } catch (error: any) {
+        
+        try {
+            const manager = await this.service.create(dto)
+            return {
+                message: "Create manager successfully",
+                data: manager,
 
-        console.log("Error updating manager: ", error.message);
-        res.status(500).json({ errors: error.message });
-        return;
-    }
-});
-
-// DELETE MANAGER: DUNG DE GOI PHUONG THUC DELETE ->  XOA MANAGER (CHI CO MANAGER MOI DUOC XOA) ====================================================================================================================================================================
-
-router.delete("/:id", authMiddleware([Role.Manager]), async (req: Request, res: Response) => {
-    try {
-        // Delete manager
-        const deleted = await service.delete(req.params.id);
-
-        // Kiem tra delete co thanh cong khong
-        if (!deleted) {
-            return res.status(404).json({ error: "Manager not found!" });
+                // In ra them ngay tao va ngay update
+                createAt: new Date(),
+                updateAt: new Date()
+            }
+        } catch (error: any){
+            throw new Error ("Error creating manager: " + error.message) ;
         }
-
-        res.json({ message: "Deleted successfully!" });
-    } catch (error: any) {
-
-        console.log("Error deleting manager: ", error.message);
-
-        res.status(500).json({ errors: error.message });
-        return;
     }
-});
 
-export default router;
+    @Get()
+    @Security("bearerAuth", [])
+    @SuccessResponse(200, "Manager retrieved")
+    public async GetManager(): Promise <any> {
+        try {
+            const managers = await this.service.review()
+            return managers.map(e => ({
+                ...e,
+            }))
+        } catch (error: any){
+            throw new Error ("Error getting managers" + error.message)
+        }
+    }
+
+    @Put("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "Manager updated")
+    public async PutFood(@Path() id: string, @Body() body: any) {
+        const dto = plainToInstance(updateManagerDto, body);
+        const errors = await validate(dto);
+        if (errors.length > 0){
+            throw new Error ("Invalid data to updating Manaegr" + JSON.stringify(dto));
+        }
+        try {
+            const updated = await this.service.update(id, dto);
+            if (!updated){
+                throw new Error ("Manager not found to update!");
+            }
+
+            return {
+                message: "Update manager successfully",
+                data: updated,
+
+                // In ra them ngay update
+                updateAt: new Date()
+            }
+        } catch (error: any){
+            throw Error("Error updating manager: " + error.message);
+        }
+    } 
+
+    @Delete("{id}")
+    @Security("bearerAuth", [Role.Manager])
+    @SuccessResponse(200, "Manager deleted")
+    public async DeleteManager(@Path() id: string): Promise <{message: string}>{
+        try {
+            const deleted = await this.service.delete(id)
+            if (!deleted){
+                throw new Error ("Manager not found to delete!")
+            }
+            return {message: "Delete manager sucessfully!"}
+        } catch (error: any){
+            throw new Error("Error deleting manager: " + error.message)
+        }
+    }
+}
+
+export default ManagerController;

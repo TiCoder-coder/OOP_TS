@@ -1,52 +1,45 @@
 // DINH NGHIA HAM DUNG DE UPDATE ANIMAL --- KIEM TRA THONG TIN NEU DUNG THI MOI UPDATE
 
-import { IsString, IsNumber, IsEnum, Min, IsNotEmpty, Length } from "class-validator";
+import { IsString, IsNumber, IsEnum, Min, IsNotEmpty, Length, IsOptional } from "class-validator";
 import { Gender, HealthStatus } from "../../enums/enums";
 
 export class UpdateAnimalDto {
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     id : string;
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     name : string;
 
     @IsNumber()
-    @IsNotEmpty()
+    @IsOptional()
     @Min(0)
     age : number;
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     species : string;
 
     @IsEnum(Gender)
-    @IsNotEmpty()
+    @IsOptional()
     gender : Gender;
 
     @IsNumber()
     @Min(0)
-    @IsNotEmpty()
+    @IsOptional()
     weight : number;
 
     @IsEnum(HealthStatus)
-    @IsNotEmpty()
+    @IsOptional()
     healthStatus : HealthStatus;
 
     @IsString()
     @Length(3, 100)
-    @IsNotEmpty()
+    @IsOptional()
     enclosureId : string;
-
-    @IsNotEmpty()
-    createAt : Date;
-
-
-    @IsNotEmpty()
-    updateAt : Date;
 
 }

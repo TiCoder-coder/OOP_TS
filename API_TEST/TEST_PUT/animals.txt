@@ -2,14 +2,12 @@ url: http://localhost:3000/animals/A010424
 
 
 {
-  "id": "A010424",
-  "name": "Dog",
-  "age": 5,
-  "species": "Moondog",
-  "gender": "Female",
-  "weight": 191,
-  "healthStatus": "Sick",
-  "enclosureId": "ENC01011",
-  "createAt": "2023-09-29",
-  "updateAt": "2023-08-26"
+    "id": "A01042487",
+    "name": "White Tiger",
+    "age": 6,
+    "species": "Panthera leo",
+    "gender": "Male",
+    "weight": 180,
+    "healthStatus": "Healthy",
+    "enclosureId": "ENC01010"
 }
